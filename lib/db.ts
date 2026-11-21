@@ -2,27 +2,24 @@ import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
 import * as schema from "@/drizzle/schema";
 
-declare global {
-  // eslint-disable-next-line no-var
-  var __pgClient: ReturnType<typeof postgres> | undefined;
-}
 
-const queryClient = postgres(process.env.DATABASE_URL!);
+const connectionString = process.env.DATABASE_URL!;
+
+const globalForDb = globalThis as unknown as {
+  conn: postgres.Sql | undefined;
+};
+
+const conn =
+    globalForDb.conn ??
+    postgres(connectionString, {
+      prepare: false, // Required if using Transaction Mode (port 6543)
+      max: process.env.NODE_ENV === "production" ? 10 : 1,
+      idle_timeout: 20, // Automatically close idle connections after 20s
+      connect_timeout: 10,
+    });
 
 if (!process.env.DATABASE_URL) {
-  throw new Error("DATABASE_URL must be set in environment variables");
+    globalForDb.conn = conn;
 }
 
-// Production Optimization: Use a max connection pool of 1 when running inside a serverless runtime
-const clientConnectionLimit = process.env.NODE_ENV === "production" ? 1 : 5;
-
-const sql = (globalThis.__pgClient ??= postgres(process.env.DATABASE_URL, {
-  max: clientConnectionLimit,
-  ssl:
-    process.env.NODE_ENV === "production"
-      ? { rejectUnauthorized: false }
-      : false,
-  prepare: false, // CRITICAL: Supabase Pooler (Port 6543 / Transaction Mode) does not support prepared statements
-}));
-
-export const db = drizzle(queryClient, { schema });
+export const db = drizzle(conn, { schema });

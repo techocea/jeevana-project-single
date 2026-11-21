@@ -377,7 +377,7 @@ export const PRICING_PACKAGES = [
     },
 ];
 
-export const NAV_ITEMS: MemberNavItem[] = [
+export const getNavItems = (profileId?: string): MemberNavItem[]  => [
     {
         id: 1,
         label: "Overview",
@@ -387,7 +387,7 @@ export const NAV_ITEMS: MemberNavItem[] = [
     {
         id: 2,
         label: "My Profile",
-        href: "/my-dashboard/my-profile",
+        href: profileId ? `/my-dashboard/my-profile/${profileId}` : "/my-dashboard",
         iconName: "user",
     },
     {
@@ -405,7 +405,7 @@ export const NAV_ITEMS: MemberNavItem[] = [
     {
         id: 5,
         label: "Verify Account",
-        href: "/my-dashboard/verify",
+        href: "/my-dashboard/verify-account",
         iconName: "shield-check",
     },
     {

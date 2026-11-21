@@ -19,6 +19,7 @@ import {
     type LucideIcon,
 } from "lucide-react";
 import {Button} from "../ui/button";
+import {getNavItems} from "@/lib/constants";
 
 
 // TODOO: ADD INVITATIONS AND CURRENT USER CODE HERE
@@ -49,7 +50,7 @@ export type IconName =
     | "settings";
 
 export type SidebarProps = {
-    items: MemberNavItem[]
+    items: MemberNavItem[],
 };
 
 export const ICONS: Record<IconName, LucideIcon> = {
@@ -73,13 +74,14 @@ function UserSidebar({items}: SidebarProps) {
 
     return (
         <aside aria-label="Admin navigation"
-            className="hidden lg:flex lg:flex-col lg:justify-between lg:col-span-3 bg-white rounded-lg border border-strong p-4 shadow-2xs space-y-6 sticky h-full top-[110px]">
+               className="hidden lg:flex lg:flex-col lg:justify-between lg:col-span-3 bg-white rounded-lg border border-strong p-4 shadow-2xs space-y-6 sticky h-full top-[110px]">
             <nav className="space-y-2 w-full flex flex-col">
                 {items.map((item) => {
                     const Icon = ICONS[item.iconName];
                     const isActive =
-                        pathname === item.href ||
-                        pathname.startsWith(`${item.href}/`);
+                        item.href === "/my-dashboard"
+                            ? pathname === item.href
+                            : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
                     return (
                         <Button

@@ -1,9 +1,9 @@
 import TitleHeader from "@/components/dashboard/title-header";
 import {eq, and, desc} from "drizzle-orm";
-import {profiles, users, verifications} from "@/drizzle/schema";
+import {profiles, users} from "@/drizzle/schema";
 import {db} from "@/lib/db";
 import {AdvertisementTable, columns} from "./columns";
-import {GenderTypes, ProfileStatusTypes, VerificationStatusTypes} from "@/types";
+import {GenderTypes, ProfileStatusTypes} from "@/types";
 import {approveProfile, deleteProfile, rejectProfile} from "@/app/actions/profile-actions";
 import {DataTable} from "./data-table";
 import ReviewTabs from "./review-tabs";
@@ -31,7 +31,7 @@ const ApprovalReviewsPage = async ({searchParams}: PageProps) => {
             fullName: profiles.fullName,
             city: profiles.city,
             gender: profiles.gender,
-            email:users.email,
+            email: users.email,
             country: profiles.country,
             dob: profiles.dob,
             status: profiles.status,
@@ -86,7 +86,7 @@ const ApprovalReviewsPage = async ({searchParams}: PageProps) => {
                             title="Advertisement Reviews"
                             description="Inspect submitted candidate advertisements, review pending edits, and record moderation decisions."
                         />
-                      <span className={"text-xs text-muted-foreground"}>{data.length} advertisements shown</span>
+                        <span className={"text-xs text-muted-foreground"}>{data.length} advertisements shown</span>
                     </div>
 
                     <Separator/>
@@ -101,7 +101,7 @@ const ApprovalReviewsPage = async ({searchParams}: PageProps) => {
                                 onDelete: handleDelete,
                             }}
                             toolbarFilters={
-                                <ReviewTabs currentStatus={currentStatus} />
+                                <ReviewTabs currentStatus={currentStatus}/>
                             }
                         />
                     </div>

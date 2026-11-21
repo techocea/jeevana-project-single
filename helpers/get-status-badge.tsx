@@ -37,29 +37,36 @@ export const getScoreBadgeStyle = (score: number) => {
 
 export const getNicStatusBadge = (nicStatus: string) => {
     switch (nicStatus) {
-        case "approved":
+        case "verified":
             return (
-                <span className="flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-            <CheckCircle2 className="h-3.5 w-3.5"/> Verified
-          </span>
+                <span
+                    className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#DCFCE7] text-[#15803D] rounded-full text-xs font-semibold">
+                <CheckCircle2 className="w-4 h-4"/>
+                <span>NIC Certified Verified</span>
+              </span>
             );
         case "pending":
             return (
-                <span className="flex items-center gap-1 text-xs font-bold text-amber-600 dark:text-amber-400">
-            <Clock className="h-3.5 w-3.5 animate-pulse"/> Pending Approval
-          </span>
+                <span
+                    className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#DBEAFE] text-[#1E40AF] rounded-full text-xs font-semibold">
+                <Clock className="w-4 h-4"/>
+                <span>Under Compliance Review</span>
+              </span>
             );
         case "rejected":
             return (
-                <span className="flex items-center gap-1 text-xs font-bold text-rose-600 dark:text-rose-400">
-            <AlertCircle className="h-3.5 w-3.5"/> Rejected
-          </span>
+                <span
+                    className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#FEE2E2] text-[#B91C1C] rounded-full text-xs font-semibold">
+                <AlertCircle className="w-4 h-4"/>
+                <span>Resubmission Required</span>
+              </span>
             );
         default:
             return (
-                <span className="flex items-center gap-1 text-xs font-bold text-rose-600 dark:text-rose-400">
-            <AlertCircle className="h-3.5 w-3.5"/> Not Verified
-          </span>
-            );
+                <span
+                    className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#F2ECE3] text-[#7A7065] rounded-full text-xs font-semibold">
+                <span>Not Submitted</span>
+              </span>
+            )
     }
 };

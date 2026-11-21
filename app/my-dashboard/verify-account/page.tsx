@@ -1,46 +1,46 @@
-import Link from "next/link";
-import {Button} from "@/components/ui/button";
-import {
-    Card,
-    CardHeader,
-    CardTitle,
-    CardDescription,
-    CardContent,
-} from "@/components/ui/card";
-import {ArrowLeft, IdCard, Phone} from "lucide-react";
 import VerificationCardsGrid from "@/components/dashboard/verification-grids";
 import VerificationProcess from "@/components/dashboard/verification-process";
+import TitleHeader from "@/components/dashboard/title-header";
+import {Separator} from "@/components/ui/separator";
+import {getCurrentUser} from "@/app/actions/profile-actions";
 
-interface VerifyAccountPageProps {
+interface PageProps {
     searchParams: Promise<{ mode?: string }>;
 }
 
-const VerifyAccountPage = async ({searchParams}: VerifyAccountPageProps) => {
+const VerifyAccountPage = async ({searchParams}: PageProps) => {
     const params = await searchParams;
     const mode: "phone" | "nic" | undefined =
         params.mode === "phone"
             ? "phone"
             : params.mode === "nic"
                 ? "nic" : undefined;
+    const {data} = await getCurrentUser();
+
+    if(!data) return null;
 
     return (
-        <main className="mx-auto w-full">
-            <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 text-black">
-                <div className="flex flex-col gap-2">
-                    <h1 className="text-3xl font-semibold">Verify your account</h1>
-                    <p className="max-w-2xl text-base text-muted-foreground">
-                        Choose how you want to verify your profile. You can verify your phone
-                        number or your NIC to unlock full account access.
-                    </p>
-                </div>
+        <div className="flex flex-1 flex-col">
+            <div className="@container/main flex flex-1 flex-col gap-2">
+                <div className="flex flex-col gap-4 md:gap-6">
+                    <div className="flex items-end justify-between w-full">
+                        <TitleHeader
+                            isGreeting={false}
+                            title="Account Verification & Trust Credentials"
+                            description="Verify your phone and National Identity Card to receive the prestigious 'Verified Member' seal on your advertisement."
+                        />
+                    </div>
 
-                {!mode ? (
-                    <VerificationCardsGrid phoneVerified={false} nicStatus={"unverified"}/>
-                ) : (
-                    <VerificationProcess mode={mode}/>
-                )}
-            </section>
-        </main>
+                    <Separator/>
+
+                    {!mode ? (
+                        <VerificationCardsGrid phoneVerified={data.isVerified} nicStatus={"not_submitted"}/>
+                    ) : (
+                        <VerificationProcess mode={mode}/>
+                    )}
+                </div>
+            </div>
+        </div>
     );
 };
 

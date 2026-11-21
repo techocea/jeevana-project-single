@@ -12,7 +12,7 @@ const connectionString = process.env.DATABASE_URL!;
 const client = postgres(connectionString, {max: 1, prepare: false});
 
 const db = drizzle(client, {schema});
-const {users, profiles, partnerPreferences} = schema;
+const {users, profiles, verifications, partnerPreferences} = schema;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -22,6 +22,7 @@ async function main() {
 
     try {
         console.log("🧹 Clearing existing data from profiles and users...");
+        await db.delete(verifications);
         await db.delete(partnerPreferences);
         await db.delete(profiles);
         await db.delete(users);
@@ -40,8 +41,13 @@ async function main() {
         );
 
         const supabaseAdmin = getSupabaseAdmin();
-        const { data: authUsersData } = await supabaseAdmin.auth.admin.listUsers();
+        const {data: authUsersData} = await supabaseAdmin.auth.admin.listUsers();
         const existingAuthUsers = authUsersData?.users || [];
+
+        const verificationsPath = path.join(__dirname, "verifications.json");
+        const jsonVerifications = JSON.parse(
+            fs.readFileSync(verificationsPath, "utf-8"),
+        );
 
         for (let i = 0; i < jsonProfiles.length; i++) {
             const p = jsonProfiles[i];
@@ -64,7 +70,7 @@ async function main() {
                     },
                 });
             } else {
-                const { data: newAuthData, error: createAuthError } =
+                const {data: newAuthData, error: createAuthError} =
                     await supabaseAdmin.auth.admin.createUser({
                         email: mockUserEmail,
                         password: p.password || "Demo@123456",
@@ -111,10 +117,11 @@ async function main() {
                 );
             }
 
-            await db
+            const profileUuid = crypto.randomUUID();
+            const [insertedProfile] = await db
                 .insert(profiles)
                 .values({
-                    id: crypto.randomUUID(),
+                    id: profileUuid,
                     userId: userRecord.id,
                     createdBy: p.created_by,
                     fullName: p.full_name,
@@ -153,7 +160,24 @@ async function main() {
                     secondaryEmail: p.secondary_email || null,
                     status: p.status || "approved",
                 })
-                .returning({generatedProfileId: profiles.profileID});
+                .returning({ profileUuid: profiles.id });
+
+            const matchedVerification = jsonVerifications.find(
+                (v: { profile_email?: string }) =>
+                    v.profile_email?.trim().toLowerCase() === mockUserEmail,
+            );
+
+            if (matchedVerification && insertedProfile) {
+                await db.insert(verifications).values({
+                    id: crypto.randomUUID(),
+                    profileId: insertedProfile.profileUuid,
+                    idNumber: matchedVerification.id_number,
+                    documentFrontUrl: matchedVerification.document_front_url,
+                    documentBackUrl: matchedVerification.document_back_url || null,
+                    status: matchedVerification.status || "pending",
+                    rejectionReason: matchedVerification.rejection_reason || null,
+                });
+            }
 
             const matchedPref = jsonPreferences[i];
 

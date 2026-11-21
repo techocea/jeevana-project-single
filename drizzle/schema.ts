@@ -50,6 +50,7 @@ export const invitationStatusEnum = pgEnum("invitation_status", [
     "declined",
 ]);
 export const verificationStatusEnum = pgEnum("verification_status", [
+    "not_submitted",
     "pending",
     "verified",
     "rejected",
@@ -171,12 +172,11 @@ export const verifications = pgTable("verifications", {
     id: uuid("id").primaryKey().defaultRandom(),
     profileId: uuid("profile_id")
         .notNull()
-        .unique()
         .references(() => profiles.id, {onDelete: "cascade"}),
     idNumber: text("id_number").notNull(),
     documentFrontUrl: text("document_front_url").notNull(),
     documentBackUrl: text("document_back_url"),
-    status: verificationStatusEnum("status").default("pending").notNull(),
+    status: verificationStatusEnum("status").default("not_submitted").notNull(),
     rejectionReason: text("rejection_reason"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
