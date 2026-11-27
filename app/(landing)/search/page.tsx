@@ -35,7 +35,7 @@ const normalizeSearchFilters = (
     })(),
     foodPreferences: ((): FoodHabitTypes | undefined => {
         const v = getSearchValue(searchParams.foodPreferences);
-        const valid: FoodHabitTypes[] = ["vegetarian", "non-vegetarian", "vegan"];
+        const valid: FoodHabitTypes[] = ["vegetarian", "non_vegetarian", "vegan"];
         return v && (valid as string[]).includes(v) ? (v as FoodHabitTypes) : undefined;
     })(),
     caste: getSearchValue(searchParams.caste),
@@ -56,8 +56,6 @@ const SearchProfiles = async ({searchParams}: PageProps) => {
         ? resolvedSearchParams.religion[0]
         : resolvedSearchParams.religion;
 
-
-
     if (rawReligion) {
         const lowerInput = rawReligion.trim().toLowerCase();
         // Convert DB string back to target lowercase URL format (e.g. "Buddhist" -> "buddhism")
@@ -77,7 +75,7 @@ const SearchProfiles = async ({searchParams}: PageProps) => {
     const result = await getProfilesByFilters(queryFilters);
     const profiles = result.data || [];
 
-    console.log("Returned profiles from DB:", profiles);
+    // console.log("Returned profiles from DB:", profiles);
 
     if (!result.success) {
         return (

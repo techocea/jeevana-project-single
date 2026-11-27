@@ -7,10 +7,6 @@ import {
     Brush,
     ShieldCheck,
     Headset,
-    FilePen,
-    BadgeCheck,
-    BarChart3,
-    FileSearch, Settings, Users, Search, Mail, Home, User, CreditCard
 } from "lucide-react";
 
 import {MemberNavItem} from "@/components/layout/user-sidebar";

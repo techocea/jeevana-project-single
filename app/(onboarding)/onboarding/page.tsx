@@ -50,7 +50,7 @@ const OnboardingPage = async ({ searchParams }: PageProps) => {
   const savedStepString = userRecord?.onboardingStep || "START";
 
   if (savedStepString === "COMPLETED" && !isReviewMode) {
-    redirect(`/my-dashboard/my-profile`);
+    redirect(`/my-dashboard/my-profile/${profiles.id}`);
   }
 
   const stepFromQuery = resolvedSearchParams.step

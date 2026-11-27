@@ -24,7 +24,7 @@ export function RecommendedCandidates({proposals}: any) {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {proposals.slice(0, 2).map((item) => (
+                {proposals.slice(0, 2).map((item:any) => (
                     <div
                         key={item.id}
                         className="p-4 rounded-lg border border-border bg-white flex items-start gap-3.5 hover:border-strong ransition-colors shadow-2xs"

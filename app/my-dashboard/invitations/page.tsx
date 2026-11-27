@@ -35,7 +35,7 @@ export default async function InvitationsPage() {
             : [];
 
     const invitations: InvitationItem[] = [...receivedItems, ...sentItems];
-
+    // console.log("Invitations:", invitations)
     return (
         <div className="flex flex-1 flex-col">
             <div className="@container/main flex flex-1 flex-col gap-2">

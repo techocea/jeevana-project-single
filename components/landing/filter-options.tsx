@@ -39,7 +39,7 @@ import {
 
 import {RELIGIONS_AND_CASTES} from "@/lib/constants";
 
-type SortBy = "recent" | "age_asc" | "age_desc";
+type SortBy = "score" | "recent" | "age_asc" | "age_desc";
 
 type FilterFormValues = {
     search: string;
@@ -71,7 +71,7 @@ const EMPTY_FILTERS: FilterFormValues = {
     country: "",
     verifiedOnly: false,
     photosOnly: false,
-    sortBy: "recent",
+    sortBy: "score",
 };
 
 const FILTER_KEYS = [
@@ -93,6 +93,7 @@ const religionOptions: Option[] = Object.keys(
 }));
 
 const sortOptions: { label: string; value: SortBy }[] = [
+    {label: "Best match", value: "score"},
     {label: "Recently joined", value: "recent"},
     {label: "Age: youngest first", value: "age_asc"},
     {label: "Age: oldest first", value: "age_desc"},
@@ -107,10 +108,9 @@ function readFilters(params: URLSearchParams): FilterFormValues {
         country: params.get("country") ?? "",
         verifiedOnly: params.get("verifiedOnly") === "true",
         photosOnly: params.get("photosOnly") === "true",
-        sortBy:
-            sort === "age_asc" || sort === "age_desc"
-                ? sort
-                : "recent",
+        sortBy: ["score", "recent", "age_asc", "age_desc"].includes(sort ?? "")
+            ? (sort as SortBy)
+            : "score",
     };
 }
 
@@ -244,9 +244,7 @@ export default function FilterOptions({
         if (values.photosOnly) {
             params.set("photosOnly", "true");
         }
-        if (values.sortBy !== "recent") {
-            params.set("sortBy", values.sortBy);
-        }
+        if (values.sortBy !== "score") params.set("sortBy", values.sortBy);
 
         // Filtering starts again from the first page.
         // Rename this if your project uses a different page parameter.

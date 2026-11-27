@@ -51,7 +51,7 @@ export const columns: ColumnDef<AdvertisementTable>[] = [
                 ? getAccurateAge(parsedDOB)
                 : null;
 
-    console.log("Age:", age);
+    // console.log("Age:", age);
             return (
                 <div className="flex flex-col gap-0.5">
                     <span className="font-semibold text-black">{name}</span>

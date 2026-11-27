@@ -23,6 +23,7 @@ export interface PartnerPreference {
 
 export interface MatchingProfileData {
     id: string;
+    profileID:string | null;
     fullName: string | null;
     profession: string | null;
     religion: string | null;

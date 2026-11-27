@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import { respondToInvitation } from "@/app/actions/invitation-actions";
 import toast from "react-hot-toast";
+import {Button} from "@/components/ui/button";
+import {getAccurateAge} from "@/helpers/format-date";
 
 export interface CounterpartProfile {
     id: string;
@@ -19,7 +21,7 @@ export interface CounterpartProfile {
     fullName: string | null;
     profilePic: string | null;
     photoVisible?: boolean | null;
-    age?: number | null;
+    dob: Date | null;
     profession: string | null;
     city: string | null;
     country: string | null;
@@ -32,7 +34,7 @@ interface InvitationCardProps {
     message: string | null;
     createdAt: string | Date;
     counterpart: CounterpartProfile;
-    variant: "sent" | "received";
+    direction: "sent" | "received";
 }
 
 function getStatusBadgeClass(status: "pending" | "accepted" | "declined") {
@@ -54,7 +56,7 @@ export default function InvitationCard({
                                            message,
                                            createdAt,
                                            counterpart,
-                                           variant,
+                                           direction,
                                        }: InvitationCardProps) {
     const router = useRouter();
     const [status, setStatus] = useState<"pending" | "accepted" | "declined">(
@@ -114,8 +116,12 @@ export default function InvitationCard({
     const locationText = [counterpart.city, counterpart.country]
         .filter(Boolean)
         .join(", ");
+    const parsedDOB = counterpart.dob ? counterpart.dob.toISOString().split("T")[0] : null;
+    const age = parsedDOB
+        ? getAccurateAge(parsedDOB)
+        : null;
     const metaSegments = [
-        counterpart.age ? `${counterpart.age} yrs` : null,
+        age ? `${age} yrs` : null,
         counterpart.profession,
         locationText || null,
     ].filter(Boolean);
@@ -178,25 +184,25 @@ export default function InvitationCard({
                     )}
 
                     <div className="text-[11px] text-[#8C8375] pt-1">
-                        {variant === "sent" ? "Dispatched on" : "Received on"} {formattedDate}
+                        {direction === "sent" ? "Dispatched on" : "Received on"} {formattedDate}
                     </div>
                 </div>
             </div>
 
             {/* Action Buttons */}
             <div className="flex items-center gap-2 self-end md:self-center shrink-0">
-                {variant === "received" && status === "pending" && (
+                {direction === "received" && status === "pending" && (
                     <>
-                        <button
+                        <Button
                             type="button"
                             disabled={loadingAction !== null}
                             onClick={handleAccept}
-                            className="px-3.5 py-1.5 bg-[#15803D] hover:bg-[#166534] disabled:opacity-60 text-white text-xs font-semibold rounded-md shadow-2xs flex items-center gap-1 transition-colors"
+                            variant={"approved"}
                         >
                             <Check className="w-3.5 h-3.5" />
                             <span>{loadingAction === "accept" ? "Accepting..." : "Accept"}</span>
-                        </button>
-                        <button
+                        </Button>
+                        <Button
                             type="button"
                             disabled={loadingAction !== null}
                             onClick={handleDecline}
@@ -204,8 +210,20 @@ export default function InvitationCard({
                         >
                             <X className="w-3.5 h-3.5" />
                             <span>{loadingAction === "decline" ? "Declining..." : "Decline"}</span>
-                        </button>
+                        </Button>
                     </>
+                )}
+
+                {direction === "sent" && status === "pending" && (
+                    <Button
+                        type="button"
+                        disabled={loadingAction !== null}
+                        onClick={handleDecline}
+                        className="px-3.5 py-1.5 bg-white border border-[#D6CDBC] hover:bg-[#FEF2F2] disabled:opacity-60 text-[#B91C1C] text-xs font-medium rounded-md transition-colors flex items-center gap-1"
+                    >
+                        <X className="w-3.5 h-3.5" />
+                        <span>{loadingAction === "decline" ? "Withdrawing..." : "Withdraw Invitation"}</span>
+                    </Button>
                 )}
 
                 {status === "accepted" && (

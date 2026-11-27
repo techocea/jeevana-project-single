@@ -1,3 +1,5 @@
+import {profiles, partnerPreferences} from "@/drizzle/schema";
+
 declare module "@tanstack/react-table" {
     interface TableMeta<TData extends RowData> {
         onBan?: (userId: string) => void;
@@ -225,3 +227,14 @@ export interface ProfileCardData {
 export interface ProfileCardDataProps {
     profileCardData: ProfileCardData;
 }
+
+
+
+export type CandidateProfile = typeof profiles.$inferSelect;
+export type PartnerPrefs = typeof partnerPreferences.$inferSelect;
+
+export type ScoredMatch = {
+    score: number;
+    reasons: string[];
+};
+

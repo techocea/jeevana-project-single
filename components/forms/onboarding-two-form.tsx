@@ -299,7 +299,7 @@ function OnboardingFormTwoFields({
                                            className="font-normal text-accent-foreground">Vegetarian</Label>
                                 </div>
                                 <div className="flex items-center space-x-2">
-                                    <RadioGroupItem value="non-vegetarian" id="f2"/>
+                                    <RadioGroupItem value="non_vegetarian" id="f2"/>
                                     <Label htmlFor="f2"
                                            className="font-normal text-accent-foreground">Non-Vegetarian</Label>
                                 </div>

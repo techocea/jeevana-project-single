@@ -2,17 +2,16 @@
 
 import {db} from "@/lib/db";
 import {
-    favorites,
     partnerPreferences, profileMatches, verifications,
     profiles, profileViews, users,
 } from "@/drizzle/schema";
 import {createClient} from "@/utils/supabase";
 import {and, eq, gte, lte, desc, ilike, ne, sql, count} from "drizzle-orm";
-import {SearchFilters} from "@/types";
+import {AppRole, SearchFilters} from "@/types";
 import {revalidatePath} from "next/cache";
-import {redirect} from "next/navigation";
 import {calculateUserMatchesAction} from "@/app/actions/matchmaking-action";
-import {AppRole, MARITAL_STATUSES} from "@/lib/constants";
+import {MARITAL_STATUSES} from "@/lib/constants";
+import {getAccurateAge} from "@/helpers/format-date";
 
 const NEXT_STEP_POINTER = {
     1: "PHYSICAL_ATTRIBUTES",
@@ -290,121 +289,130 @@ export async function createProfileByUser(
     }
 }
 
-export async function addProfileToFavorite(
-    currentProfileId: string,
-    targetProfileId: string,
-) {
-    try {
-        const supabase = await createClient();
-        const {
-            data: {user},
-            error,
-        } = await supabase.auth.getUser();
+// export async function addProfileToFavorite(
+//     currentProfileId: string,
+//     targetProfileId: string,
+// ) {
+//     try {
+//         const supabase = await createClient();
+//         const {
+//             data: {user},
+//             error,
+//         } = await supabase.auth.getUser();
+//
+//         if (error || !user) {
+//             return {success: false, error: "Unauthorized access"};
+//         }
+//
+//         const ownedProfile = await db.query.profiles.findFirst({
+//             where: and(
+//                 eq(profiles.id, currentProfileId),
+//                 eq(profiles.userId, user.id),
+//             ),
+//         });
+//
+//         if (!ownedProfile) {
+//             return {success: false, error: "Unauthorized profile action"};
+//         }
+//
+//         if (currentProfileId === targetProfileId) {
+//             return {success: false, error: "Cannot favorite your own profile"};
+//         }
+//
+//         const existingFavorite = await db.query.favorites.findFirst({
+//             where: and(
+//                 eq(favorites.favoritedByProfileId, currentProfileId),
+//                 eq(favorites.targetProfileId, targetProfileId),
+//             ),
+//         });
+//
+//         if (existingFavorite) {
+//             // Unfavorite
+//             await db.delete(favorites).where(eq(favorites.id, existingFavorite.id));
+//
+//             revalidatePath("/search", "page");
+//             revalidatePath("/my-dashboard/favorites");
+//             revalidatePath("/my-dashboard/best-proposals", "page");
+//             return {
+//                 success: true,
+//                 message: "Profile un-favorited",
+//                 isFavorited: false,
+//             };
+//         } else {
+//             // Favorite
+//             await db.insert(favorites).values({
+//                 favoritedByProfileId: currentProfileId,
+//                 targetProfileId: targetProfileId,
+//             });
+//
+//             revalidatePath("/search", "page");
+//             revalidatePath("/my-dashboard/favorites");
+//             revalidatePath("/my-dashboard/best-proposals", "page");
+//             return {success: true, message: "Profile favorited", isFavorited: true};
+//         }
+//     } catch (error) {
+//         console.error("[ADD_PROFILE_FAVORITE_ERROR]:", error);
+//         return {success: false, error: "Failed to update favorite status"};
+//     }
+// }
 
-        if (error || !user) {
-            return {success: false, error: "Unauthorized access"};
-        }
-
-        const ownedProfile = await db.query.profiles.findFirst({
-            where: and(
-                eq(profiles.id, currentProfileId),
-                eq(profiles.userId, user.id),
-            ),
-        });
-
-        if (!ownedProfile) {
-            return {success: false, error: "Unauthorized profile action"};
-        }
-
-        if (currentProfileId === targetProfileId) {
-            return {success: false, error: "Cannot favorite your own profile"};
-        }
-
-        const existingFavorite = await db.query.favorites.findFirst({
-            where: and(
-                eq(favorites.favoritedByProfileId, currentProfileId),
-                eq(favorites.targetProfileId, targetProfileId),
-            ),
-        });
-
-        if (existingFavorite) {
-            // Unfavorite
-            await db.delete(favorites).where(eq(favorites.id, existingFavorite.id));
-
-            revalidatePath("/search", "page");
-            revalidatePath("/my-dashboard/favorites");
-            revalidatePath("/my-dashboard/best-proposals", "page");
-            return {
-                success: true,
-                message: "Profile un-favorited",
-                isFavorited: false,
-            };
-        } else {
-            // Favorite
-            await db.insert(favorites).values({
-                favoritedByProfileId: currentProfileId,
-                targetProfileId: targetProfileId,
-            });
-
-            revalidatePath("/search", "page");
-            revalidatePath("/my-dashboard/favorites");
-            revalidatePath("/my-dashboard/best-proposals", "page");
-            return {success: true, message: "Profile favorited", isFavorited: true};
-        }
-    } catch (error) {
-        console.error("[ADD_PROFILE_FAVORITE_ERROR]:", error);
-        return {success: false, error: "Failed to update favorite status"};
-    }
-}
-
-export async function getFavoriteProfiles(currentProfileId: string) {
-    try {
-        const supabase = await createClient();
-        const {
-            data: {user},
-            error,
-        } = await supabase.auth.getUser();
-
-        if (error || !user) {
-            return {success: false, error: "Unauthorized access", data: []};
-        }
-
-        if (!currentProfileId) {
-            return {success: false, error: "Profile ID required", data: []};
-        }
-
-        const favoritedProfiles = await db
-            .select({
-                id: profiles.id,
-                fullName: profiles.fullName,
-                profilePic: profiles.profilePic,
-                age: profiles.age,
-                height: profiles.height,
-                country: profiles.country,
-                profession: profiles.profession,
-                religion: profiles.religion,
-                caste: profiles.caste,
-                educationLevel: profiles.educationLevel,
-                isFavorited: sql<boolean>`true`,
-            })
-            .from(favorites)
-            .innerJoin(profiles, eq(favorites.targetProfileId, profiles.id))
-            .where(eq(favorites.favoritedByProfileId, currentProfileId))
-            .orderBy(desc(favorites.createdAt));
-
-        return {
-            success: true,
-            message:
-                favoritedProfiles.length > 0
-                    ? "FAVORITES_PROFILES_FOUND"
-                    : "FAVORITES_PROFILES_NOT_FOUND",
-            data: favoritedProfiles,
-        };
-    } catch (error) {
-        console.error("[GET_FAVORITES_ERROR]:", error);
-        return {success: false, data: []};
-    }
-}
+// export async function getFavoriteProfiles(currentProfileId: string) {
+//     try {
+//         const supabase = await createClient();
+//         const {
+//             data: {user},
+//             error,
+//         } = await supabase.auth.getUser();
+//
+//         if (error || !user) {
+//             return {success: false, error: "Unauthorized access", data: []};
+//         }
+//
+//         if (!currentProfileId) {
+//             return {success: false, error: "Profile ID required", data: []};
+//         }
+//
+//         const parsedDOB = senderProfile.dob
+//             ? senderProfile.dob instanceof Date
+//                 ? senderProfile.dob.toISOString().split("T")[0]
+//                 : String(senderProfile.dob).split("T")[0]
+//             : null;
+//
+//         const age = parsedDOB
+//             ? getAccurateAge(parsedDOB)
+//             : null;
+//
+//         const favoritedProfiles = await db
+//             .select({
+//                 id: profiles.id,
+//                 fullName: profiles.fullName,
+//                 profilePic: profiles.profilePic,
+//                 height: profiles.height,
+//                 country: profiles.country,
+//                 profession: profiles.profession,
+//                 religion: profiles.religion,
+//                 caste: profiles.caste,
+//                 educationLevel: profiles.educationLevel,
+//                 isFavorited: sql<boolean>`true`,
+//             })
+//             .from(favorites)
+//             .innerJoin(profiles, eq(favorites.targetProfileId, profiles.id))
+//             .where(eq(favorites.favoritedByProfileId, currentProfileId))
+//             .orderBy(desc(favorites.createdAt));
+//
+//         return {
+//             success: true,
+//             message:
+//                 favoritedProfiles.length > 0
+//                     ? "FAVORITES_PROFILES_FOUND"
+//                     : "FAVORITES_PROFILES_NOT_FOUND",
+//             data: favoritedProfiles,
+//         };
+//     } catch (error) {
+//         console.error("[GET_FAVORITES_ERROR]:", error);
+//         return {success: false, data: []};
+//     }
+// }
 
 export async function updateProfile(
     profileId: string,
@@ -433,7 +441,7 @@ export async function updateProfile(
             // --- Partner Preference Fields ---
             preferredMinAge,
             preferredMaxAge,
-            preferredMaritalStatus,
+            preferredMaritalStatuses,
             preferredEducationLevels,
             preferredProfessions,
             preferredAnnualIncomeRanges,
@@ -452,7 +460,7 @@ export async function updateProfile(
         const rawPreferencesPayload = {
             preferredMinAge,
             preferredMaxAge,
-            preferredMaritalStatus,
+            preferredMaritalStatuses,
             preferredEducationLevels,
             preferredProfessions,
             preferredAnnualIncomeRanges,
@@ -790,9 +798,24 @@ export async function getProfilesByFilters(
         const parsedMinAge = minAge ? parseInt(minAge, 10) : 18;
         const parsedMaxAge = maxAge ? parseInt(maxAge, 10) : 100;
 
+        const today = new Date();
+        const maxDob = new Date(
+            today.getFullYear() - parsedMinAge,
+            today.getMonth(),
+            today.getDate(),
+            23, 59, 59, 999
+        );
+
+        const minDob = new Date(
+            today.getFullYear() - parsedMaxAge - 1,
+            today.getMonth(),
+            today.getDate() + 1,
+            0, 0, 0, 0
+        );
+
         const conditions = [
-            gte(profiles.age, parsedMinAge),
-            lte(profiles.age, parsedMaxAge),
+            gte(profiles.dob, minDob),
+            lte(profiles.dob, maxDob),
         ];
 
         if (activeReligon) conditions.push(ilike(profiles.religion, activeReligon));
@@ -811,12 +834,12 @@ export async function getProfilesByFilters(
         if (filters.country) conditions.push(eq(profiles.country, filters.country));
         if (filters.state) conditions.push(eq(profiles.state, filters.state));
 
-        const searchedProfiles = await db
+        const rows = await db
             .select({
                 id: profiles.id,
                 fullName: profiles.fullName,
                 profilePic: profiles.profilePic,
-                age: profiles.age,
+                dob: profiles.dob,
                 maritalStatus: profiles.maritalStatus,
                 foodPreferences: profiles.foodPreferences,
                 height: profiles.height,
@@ -830,6 +853,19 @@ export async function getProfilesByFilters(
             .where(and(...conditions))
             .orderBy(desc(profiles.createdAt))
             .limit(5);
+
+        const searchedProfiles = rows.map(({ dob, ...profile }) => {
+            const parsedDOB = dob
+                ? dob instanceof Date
+                    ? dob.toISOString().split("T")[0]
+                    : String(dob).split("T")[0]
+                : null;
+
+            return {
+                ...profile,
+                age: parsedDOB ? getAccurateAge(parsedDOB) : null,
+            };
+        });
 
         return {success: true, data: searchedProfiles};
     } catch (error) {

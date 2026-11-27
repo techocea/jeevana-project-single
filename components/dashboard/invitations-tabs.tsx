@@ -28,10 +28,10 @@ export function InvitationsTabs({ invitations }: InvitationsTabsProps) {
 
     return (
         <Tabs defaultValue="received" className="w-full space-y-6">
-            <TabsList className="grid w-full max-w-md grid-cols-2 bg-[#FAF8F5] border border-[#E8E2D7]">
+            <TabsList className="grid w-full max-w-md grid-cols-2 bg-muted border border-[#E0D8CB]">
                 <TabsTrigger
                     value="received"
-                    className="flex items-center gap-2 data-[state=active]:bg-white data-[state=active]:text-[#1F1B18]"
+                    className="flex items-center gap-2 text-muted-foreground hover:text-muted-foreground data-[state=active]:bg-white data-[state=active]:text-[#1F1B18]"
                 >
                     <span>Received</span>
                     {receivedInvitations.length > 0 && (
@@ -43,7 +43,7 @@ export function InvitationsTabs({ invitations }: InvitationsTabsProps) {
 
                 <TabsTrigger
                     value="sent"
-                    className="flex items-center gap-2 data-[state=active]:bg-white data-[state=active]:text-[#1F1B18]"
+                    className="flex items-center gap-2 text-muted-foreground hover:text-muted-foreground data-[state=active]:bg-white data-[state=active]:text-[#1F1B18]"
                 >
                     <span>Sent</span>
                     {sentInvitations.length > 0 && (
@@ -65,7 +65,7 @@ export function InvitationsTabs({ invitations }: InvitationsTabsProps) {
                             message={inv.message}
                             createdAt={inv.createdAt}
                             counterpart={inv.counterpart}
-                            variant="received"
+                            direction="received"
                         />
                     ))
                 ) : (
@@ -86,7 +86,7 @@ export function InvitationsTabs({ invitations }: InvitationsTabsProps) {
                             message={inv.message}
                             createdAt={inv.createdAt}
                             counterpart={inv.counterpart}
-                            variant="sent"
+                            direction="sent"
                         />
                     ))
                 ) : (

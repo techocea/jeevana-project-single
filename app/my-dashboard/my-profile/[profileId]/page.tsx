@@ -19,7 +19,7 @@ const ProfilePage = async ({params}: PageProps) => {
     const {profileId} = await params;
     const result = await getUserProfile(profileId);
 
-    console.log("PROFILE VIEW PROFILE DATA:", result.data);
+    // console.log("PROFILE VIEW PROFILE DATA:", result.data);
 
     if (!result.success || !result.data) {
         return (
@@ -75,9 +75,11 @@ const ProfilePage = async ({params}: PageProps) => {
                 Submitted: {submittedAt}
               </span>
                         <span className="text-[#8C8375]"><Dot/></span>
-                        <span className="text-xs text-[#15803D] font-medium flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5"/>
-                <span>Approved by Staff</span>
+                        <span className="flex gap-1">
+                            {profile.status === "pending" ? getProfileStatusBadge("pending") :
+                                profile.status === "approved" ? getProfileStatusBadge("approved") :
+                                    getProfileStatusBadge("rejected")
+                            }
               </span>
                     </div>
                 </div>
@@ -182,11 +184,12 @@ const ProfilePage = async ({params}: PageProps) => {
                                         className="flex flex-wrap items-center gap-1 text-[11px] text-[#665D52]">
                                         <span className="font-semibold text-[#1F1B18]">Lifestyle:</span>
                                         <span>Diet: <strong>{profile.foodPreferences}</strong></span>
-                                        <span aria-hidden="true" className="text-[#8C8375]"><Dot /></span>
+                                        <span aria-hidden="true" className="text-[#8C8375]"><Dot/></span>
                                         <span>Smoking: <strong>{profile.smoking}</strong></span>
-                                        <span aria-hidden="true" className="text-[#8C8375]"><Dot /></span>
+                                        <span aria-hidden="true" className="text-[#8C8375]"><Dot/></span>
                                         <span>Drinking: <strong>{profile.drinking}</strong></span>
-                                        <span aria-hidden="true" className="text-[#8C8375]"><span className={"w-3 h-3"}><Dot className={"w-6 h-6"}/></span></span>
+                                        <span aria-hidden="true" className="text-[#8C8375]"><span className={"w-3 h-3"}><Dot
+                                            className={"w-6 h-6"}/></span></span>
                                         <span>Mother Tongue: <strong>{profile.motherTongue}</strong></span>
                                     </div>
                                 </div>

@@ -6,6 +6,7 @@ import { eq, and, or, desc } from "drizzle-orm";
 import { getCurrentUser } from "@/app/actions/profile-actions";
 import { sendMail } from "@/lib/mailer";
 import { invitationReceivedEmail, invitationOutcomeEmail } from "@/lib/invitation-email-templates";
+import {getAccurateAge} from "@/helpers/format-date";
 
 async function getOwnProfile(userId: string) {
     return db.query.profiles.findFirst({ where: eq(profiles.userId, userId) });
@@ -82,11 +83,21 @@ export async function sendInvitation(receiverProfileId: string, message?: string
         // contact, per the profile's own mailRoutingTarget setting.
         const recipientEmails = await resolveRecipientEmails(receiverProfile);
 
+        const parsedDOB = senderProfile.dob
+            ? senderProfile.dob instanceof Date
+                ? senderProfile.dob.toISOString().split("T")[0]
+                : String(senderProfile.dob).split("T")[0]
+            : null;
+
+        const age = parsedDOB
+            ? getAccurateAge(parsedDOB)
+            : null;
+
         const { subject, html } = invitationReceivedEmail({
             recipientName: receiverProfile.fullName || "there",
             recipientProfileID: receiverProfile.profileID,
             senderProfileID: senderProfile.profileID,
-            senderAge: senderProfile.age,
+            senderAge: age,
             senderProfession: senderProfile.profession,
             senderCity: senderProfile.city,
             senderCountry: senderProfile.country,
