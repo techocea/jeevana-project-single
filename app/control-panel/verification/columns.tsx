@@ -1,10 +1,10 @@
 "use client";
 
-import {Badge} from "@/components/ui/badge";
-import {VerificationStatusTypes} from "@/types";
-import {ColumnDef} from "@tanstack/react-table";
-import {Eye} from "lucide-react";
-import {Button} from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { VerificationStatusTypes } from "@/types";
+import { ColumnDef } from "@tanstack/react-table";
+import { Eye } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
 export type VerificationTable = {
@@ -21,7 +21,7 @@ export const columns: ColumnDef<VerificationTable>[] = [
     {
         accessorKey: "profileId",
         header: "AD REF",
-        cell: ({row}) => {
+        cell: ({ row }) => {
             const profileId = row.original.profileId;
 
             return (
@@ -32,7 +32,7 @@ export const columns: ColumnDef<VerificationTable>[] = [
     {
         accessorKey: "fullName",
         header: "CANDIDATE NAME",
-        cell: ({row}) => {
+        cell: ({ row }) => {
             const name = row.original.fullName;
             const dob = row.original.dob;
             const idNumber = row.original.idNumber;
@@ -49,7 +49,7 @@ export const columns: ColumnDef<VerificationTable>[] = [
                     <span className="font-semibold text-black">{name}</span>
                     <div className="flex gap-2 text-xs text-muted-foreground italic">
                         <span>{idNumber}</span>
-                        <br/>
+                        <br />
                         <span>{parsedDOB}</span>
                     </div>
                 </div>
@@ -64,7 +64,7 @@ export const columns: ColumnDef<VerificationTable>[] = [
     {
         accessorKey: "createdAt",
         header: "SUBMITTED",
-        cell: ({row}) => {
+        cell: ({ row }) => {
             const rowSubmittedAt = row.original.createdAt;
 
             const parsedSubmittedAt = rowSubmittedAt?.toISOString().split("T")[0]
@@ -75,7 +75,7 @@ export const columns: ColumnDef<VerificationTable>[] = [
     {
         accessorKey: "status",
         header: "STATUS",
-        cell: ({row}) => {
+        cell: ({ row }) => {
             const status = (row.getValue("status") as string) || "pending";
 
             const variants: Record<string, string> = {
@@ -99,16 +99,16 @@ export const columns: ColumnDef<VerificationTable>[] = [
     {
         accessorKey: "actions",
         header: () => <div className="text-right">ACTIONS</div>,
-        cell: ({row}) => {
+        cell: ({ row }) => {
             const profile = row.original;
 
             return (
                 <div className="flex items-center gap-1 justify-end">
                     <Button variant={"outline"} asChild>
                         <Link
-                            href={`/control-panel/verification/${profile.id}/inspect`}
+                            href={`/control-panel/verification/inspect/${profile.id}`}
                         >
-                            <Eye size={16}/> <span>Inspect Documents</span>
+                            <Eye size={16} /> <span>Inspect Documents</span>
                         </Link>
                     </Button>
                 </div>

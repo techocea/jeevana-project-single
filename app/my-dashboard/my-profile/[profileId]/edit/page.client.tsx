@@ -43,7 +43,7 @@ const EditProfile = ({ initialData, profileId }: EditProfileProps) => {
         return;
       }
       toast.success("Data Saved Successfully!");
-      router.back();
+      router.refresh();
     } catch (error) {
       toast.error("Error in updating data!");
       console.error("ERROR_UPDATING_DATA:", error);

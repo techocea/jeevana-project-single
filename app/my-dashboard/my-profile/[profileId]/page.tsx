@@ -74,7 +74,6 @@ const ProfilePage = async ({params}: PageProps) => {
                         <span className="text-xs text-[#665D52]">
                 Submitted: {submittedAt}
               </span>
-                        <span className="text-[#8C8375]"><Dot/></span>
                         <span className="flex gap-1">
                             {profile.status === "pending" ? getProfileStatusBadge("pending") :
                                 profile.status === "approved" ? getProfileStatusBadge("approved") :
