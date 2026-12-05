@@ -83,7 +83,7 @@ export const users = pgTable("users", {
 
     status: userStatusEnum("user_status").default("active").notNull(),
     membership: membershipEnum("membership_plan").default("free_tier"),
-    isVerified: boolean("is_verified").default(false),
+    phoneVerified: boolean("phone_verified").default(false).notNull(),
 
     createdAt: timestamp("created_at").defaultNow().notNull(),
 });
@@ -169,18 +169,25 @@ export const invitations = pgTable(
 );
 
 export const verifications = pgTable("verifications", {
-    id: uuid("id").primaryKey().defaultRandom(),
-    profileId: uuid("profile_id")
-        .notNull()
-        .references(() => profiles.id, {onDelete: "cascade"}),
-    idNumber: text("id_number").notNull(),
-    documentFrontUrl: text("document_front_url").notNull(),
-    documentBackUrl: text("document_back_url"),
-    status: verificationStatusEnum("status").default("not_submitted").notNull(),
-    rejectionReason: text("rejection_reason"),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-    updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+        id: uuid("id").primaryKey().defaultRandom(),
+        profileId: uuid("profile_id")
+            .notNull()
+            .references(() => profiles.id, {onDelete: "cascade"}),
+        idNumber: text("id_number").notNull(),
+        documentFrontUrl: text("document_front_url").notNull(),
+        documentBackUrl: text("document_back_url"),
+        status: verificationStatusEnum("status").default("pending").notNull(),
+        rejectionReason: text("rejection_reason"),
+        createdAt: timestamp("created_at").defaultNow().notNull(),
+        updatedAt: timestamp("updated_at").defaultNow().notNull(),
+    },
+    (t) => [
+        index("verifications_profile_created_idx").on(t.profileId, t.createdAt),
+        uniqueIndex("one_pending_verification_per_profile")
+            .on(t.profileId)
+            .where(sql`${t.status} = 'pending'`),
+    ],
+);
 
 export const profiles = pgTable("profiles", {
     id: uuid("id").primaryKey().defaultRandom(),
@@ -236,7 +243,7 @@ export const profiles = pgTable("profiles", {
     secondaryEmail: text("secondary_email"),
 
     status: profileStatusEnum("status").default("pending").notNull(), // 'pending' | 'approved' | 'rejected'
-    isVerified: boolean("is_verified").default(false),
+    isVerified: boolean("is_verified").default(false).notNull(),
 
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),

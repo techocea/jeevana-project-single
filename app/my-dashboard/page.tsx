@@ -45,7 +45,7 @@ const DashboardPage = async () => {
                     type="button"
                     asChild
                 >
-                    <Link href={"/best-proposals"} className={"flex items-center gap-2"}>
+                    <Link href={"/my-dashboard/best-proposals"} className={"flex items-center gap-2"}>
                         <Search className="w-3.5 h-3.5"/>
                         <span>Browse Matching Proposals</span>
                     </Link>

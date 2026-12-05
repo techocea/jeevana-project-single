@@ -19,8 +19,6 @@ import {
     type LucideIcon,
 } from "lucide-react";
 import {Button} from "../ui/button";
-import {getNavItems} from "@/lib/constants";
-
 
 // TODOO: ADD INVITATIONS AND CURRENT USER CODE HERE
 
@@ -79,9 +77,9 @@ function UserSidebar({items}: SidebarProps) {
                 {items.map((item) => {
                     const Icon = ICONS[item.iconName];
                     const isActive =
-                        item.href === "/my-dashboard"
+                        item.href === "/my-dashboard" || "/control-panel"
                             ? pathname === item.href
-                            : pathname === item.href || pathname.startsWith(`${item.href}/`);
+                            : pathname.startsWith(`${item.href}/`);
 
                     return (
                         <Button

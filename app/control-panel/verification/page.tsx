@@ -57,7 +57,7 @@ export default async function VerificationPage({searchParams}: PageProps) {
                     <div className="flex items-end justify-between w-full">
                         <TitleHeader
                             isGreeting={false}
-                            title="Government NIC Verification Queue"
+                            title="NIC Verification Queue"
                             description="Compliance inspection of National Identity Cards."
                         />
                         <span className={"text-xs text-muted-foreground"}>{sanitizedData.length} total records</span>

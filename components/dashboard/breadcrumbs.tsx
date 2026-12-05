@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/breadcrumb"
 
 interface BreadcrumbProps {
-    currentPath: string,
+    currentPath: string | null,
     primaryLink: string,
     secondaryLink: string,
     primaryText: string,

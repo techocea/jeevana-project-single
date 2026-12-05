@@ -59,7 +59,7 @@ const ViewProfilePage = async ({params}: PageProps) => {
     }
 
     const profile = result.data;
-    console.log("profile data:", profile);
+    // console.log("profile data:", profile);
 
     const displayName = profile.fullName;
     const profileImage = profile.profilePic || "/images/demo-profile-pic.png";

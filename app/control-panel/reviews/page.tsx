@@ -1,9 +1,9 @@
 import TitleHeader from "@/components/dashboard/title-header";
 import {eq, and, desc} from "drizzle-orm";
-import {profiles, users} from "@/drizzle/schema";
+import {profiles, users, verifications} from "@/drizzle/schema";
 import {db} from "@/lib/db";
 import {AdvertisementTable, columns} from "./columns";
-import {GenderTypes, ProfileStatusTypes} from "@/types";
+import {GenderTypes, ProfileStatusTypes, VerificationStatusTypes} from "@/types";
 import {approveProfile, deleteProfile, rejectProfile} from "@/app/actions/profile-actions";
 import {DataTable} from "./data-table";
 import ReviewTabs from "./review-tabs";
@@ -24,6 +24,15 @@ const ApprovalReviewsPage = async ({searchParams}: PageProps) => {
             ? [eq(profiles.status, currentStatus as ProfileStatusTypes)]
             : [];
 
+    const latestVerification = db.
+        selectDistinctOn([verifications.profileId],{
+        profileId: verifications.profileId,
+        status: verifications.status,
+    })
+        .from(verifications)
+        .orderBy(verifications.profileId, desc(verifications.createdAt))
+        .as("latest_verification");
+
     const data = await db
         .select({
             id: profiles.id,
@@ -35,14 +44,15 @@ const ApprovalReviewsPage = async ({searchParams}: PageProps) => {
             country: profiles.country,
             dob: profiles.dob,
             status: profiles.status,
+            isVerified: profiles.isVerified,
+            verificationStatus: latestVerification.status,
             createdAt: profiles.createdAt,
         })
         .from(profiles)
         .leftJoin(users, eq(profiles.userId, users.id))
+        .leftJoin(latestVerification, eq(latestVerification.profileId, profiles.id))
         .where(filters.length > 0 ? and(...filters) : undefined)
         .orderBy(desc(profiles.createdAt));
-
-    console.log("data:", data);
 
     const sanitizedData: AdvertisementTable[] = (data ?? []).map((row) => ({
         id: row.id,
@@ -54,8 +64,12 @@ const ApprovalReviewsPage = async ({searchParams}: PageProps) => {
         dob: row.dob ?? null,
         gender: (row.gender ?? "") as GenderTypes,
         status: (row.status ?? "pending") as ProfileStatusTypes,
+        isVerified: row.isVerified,
+        verificationStatus: (row.verificationStatus ?? "not_submitted") as VerificationStatusTypes,
         createdAt: row.createdAt ? new Date(row.createdAt) : null,
     }));
+
+    // console.log("data:", data);
 
     const handleApprove = async (profileId: string, verificationId?: string | null) => {
         "use server";

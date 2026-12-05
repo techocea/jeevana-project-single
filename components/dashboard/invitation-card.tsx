@@ -10,7 +10,7 @@ import {
     Phone,
     User,
 } from "lucide-react";
-import { respondToInvitation } from "@/app/actions/invitation-actions";
+import {respondToInvitation, withdrawInvitation} from "@/app/actions/invitation-actions";
 import toast from "react-hot-toast";
 import {Button} from "@/components/ui/button";
 import {getAccurateAge} from "@/helpers/format-date";
@@ -63,9 +63,10 @@ export default function InvitationCard({
         initialStatus,
     );
     const [contact, setContact] = useState<string | null>(counterpart.contact);
-    const [loadingAction, setLoadingAction] = useState<"accept" | "decline" | null>(
+    const [loadingAction, setLoadingAction] = useState<"accept" | "decline" | "withdraw" | null>(
         null,
     );
+    const [isRemoved, setIsRemoved] = useState(false);
 
     const handleAccept = async () => {
         setLoadingAction("accept");
@@ -110,6 +111,27 @@ export default function InvitationCard({
         }
     };
 
+    const handleWithdraw = async () => {
+        setLoadingAction("withdraw");
+        try {
+            const result = await withdrawInvitation(invitationId);
+            if (!result.success) {
+                toast.error(result.error || "Failed to withdraw invitation.");
+                return;
+            }
+            setIsRemoved(true);
+            toast.success(
+                `Invitation to ${counterpart.fullName || counterpart.profileID} withdrawn.`,
+            );
+            router.refresh();
+        } catch (error) {
+            console.error("[INVITATION_WITHDRAW_ERROR]:", error);
+            toast.error("Something went wrong. Please try again.");
+        } finally {
+            setLoadingAction(null);
+        }
+    };
+
     const displayName = counterpart.fullName || counterpart.profileID;
     const showPhoto =
         (counterpart.photoVisible ?? true) && Boolean(counterpart.profilePic);
@@ -130,6 +152,8 @@ export default function InvitationCard({
         month: "short",
         year: "numeric",
     });
+
+    if (isRemoved) return null;
 
     return (
         <div className="bg-white rounded-lg border border-[#E8E2D7] p-5 shadow-2xs hover:border-[#D6CDBC] transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
@@ -218,11 +242,11 @@ export default function InvitationCard({
                     <Button
                         type="button"
                         disabled={loadingAction !== null}
-                        onClick={handleDecline}
+                        onClick={handleWithdraw}
                         className="px-3.5 py-1.5 bg-white border border-[#D6CDBC] hover:bg-[#FEF2F2] disabled:opacity-60 text-[#B91C1C] text-xs font-medium rounded-md transition-colors flex items-center gap-1"
                     >
                         <X className="w-3.5 h-3.5" />
-                        <span>{loadingAction === "decline" ? "Withdrawing..." : "Withdraw Invitation"}</span>
+                        <span>{loadingAction === "withdraw" ? "Withdrawing..." : "Withdraw Invitation"}</span>
                     </Button>
                 )}
 

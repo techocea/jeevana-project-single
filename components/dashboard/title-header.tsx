@@ -16,8 +16,8 @@ const TitleHeader = ({
                          description,
                          isGreeting,
                      }: {
-    title?: string;
-    userName?: string;
+    title?: string | null;
+    userName?: string | null;
     description: string;
     isGreeting?: boolean;
 }) => {
