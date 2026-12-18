@@ -1,0 +1,164 @@
+[
+  {
+    "preferred_min_age": 23,
+    "preferred_max_age": 30,
+    "preferred_min_height": "155",
+    "preferred_max_height": "175",
+    "preferred_religions": ["Buddhism", "Christianity"],
+    "preferred_castes": [],
+    "preferred_marital_statuses": "single",
+    "preferred_education_levels": [
+      "Bachelor's Degree",
+      "Graduate / Professional Degree"
+    ],
+    "preferred_professions": [
+      "Software Engineer",
+      "Financial Analyst",
+      "Data Scientist",
+      "Doctor",
+      "UI/UX Designer",
+      "Accountant"
+    ],
+    "preferred_annual_income_ranges": [
+      "LKR 1,200,000 to LKR 2,399,999",
+      "LKR 2,400,000 to LKR 4,799,999"
+    ],
+    "preferred_residency_statuses": ["CITIZEN", "PR_VISA"]
+  },
+  {
+    "preferred_min_age": 27,
+    "preferred_max_age": 34,
+    "preferred_min_height": "165",
+    "preferred_max_height": "185",
+    "preferred_religions": ["Buddhism"],
+    "preferred_castes": ["Govi"],
+    "preferred_marital_statuses": "single",
+    "preferred_education_levels": [
+      "Bachelor's Degree",
+      "Graduate / Professional Degree"
+    ],
+    "preferred_professions": [
+      "Software Engineer",
+      "Data Scientist",
+      "Product Manager"
+    ],
+    "preferred_annual_income_ranges": [
+      "LKR 2,400,000 to LKR 4,799,999",
+      "LKR 4,800,000 and over"
+    ],
+    "preferred_residency_statuses": ["CITIZEN"]
+  },
+  {
+    "preferred_min_age": 28,
+    "preferred_max_age": 35,
+    "preferred_min_height": "170",
+    "preferred_max_height": "185",
+    "preferred_religions": ["Christianity", "Buddhism"],
+    "preferred_castes": [],
+    "preferred_marital_statuses": "single",
+    "preferred_education_levels": [
+      "Bachelor's Degree",
+      "Graduate / Professional Degree"
+    ],
+    "preferred_professions": [
+      "Software Engineer",
+      "Doctor",
+      "Financial Analyst"
+    ],
+    "preferred_annual_income_ranges": [
+      "LKR 2,400,000 to LKR 4,799,999",
+      "LKR 4,800,000 and over"
+    ],
+    "preferred_residency_statuses": ["CITIZEN", "PR_VISA"]
+  },
+  {
+    "preferred_min_age": 26,
+    "preferred_max_age": 33,
+    "preferred_min_height": "168",
+    "preferred_max_height": "185",
+    "preferred_religions": ["Buddhism"],
+    "preferred_castes": ["Govi"],
+    "preferred_marital_statuses": "single",
+    "preferred_education_levels": [
+      "Bachelor's Degree",
+      "Graduate / Professional Degree"
+    ],
+    "preferred_professions": [
+      "Software Engineer",
+      "Product Manager",
+      "Financial Analyst"
+    ],
+    "preferred_annual_income_ranges": [
+      "LKR 2,400,000 to LKR 4,799,999"
+    ],
+    "preferred_residency_statuses": ["CITIZEN"]
+  },
+  {
+    "preferred_min_age": 29,
+    "preferred_max_age": 36,
+    "preferred_min_height": "165",
+    "preferred_max_height": "185",
+    "preferred_religions": ["Buddhism"],
+    "preferred_castes": [],
+    "preferred_marital_statuses": "single",
+    "preferred_education_levels": [
+      "Bachelor's Degree",
+      "Graduate / Professional Degree"
+    ],
+    "preferred_professions": [
+      "Software Engineer",
+      "Financial Analyst",
+      "Accountant"
+    ],
+    "preferred_annual_income_ranges": [
+      "LKR 2,400,000 to LKR 4,799,999",
+      "LKR 4,800,000 and over"
+    ],
+    "preferred_residency_statuses": ["CITIZEN"]
+  },
+  {
+    "preferred_min_age": 29,
+    "preferred_max_age": 36,
+    "preferred_min_height": "170",
+    "preferred_max_height": "185",
+    "preferred_religions": ["Christianity", "Buddhism"],
+    "preferred_castes": [],
+    "preferred_marital_statuses": "single",
+    "preferred_education_levels": [
+      "Bachelor's Degree",
+      "Graduate / Professional Degree"
+    ],
+    "preferred_professions": [
+      "Software Engineer",
+      "Doctor",
+      "Financial Analyst"
+    ],
+    "preferred_annual_income_ranges": [
+      "LKR 2,400,000 to LKR 4,799,999",
+      "LKR 4,800,000 and over"
+    ],
+    "preferred_residency_statuses": ["CITIZEN"]
+  },
+  {
+    "preferred_min_age": 25,
+    "preferred_max_age": 33,
+    "preferred_min_height": "168",
+    "preferred_max_height": "185",
+    "preferred_religions": ["Buddhism"],
+    "preferred_castes": ["Govi"],
+    "preferred_marital_statuses": "single",
+    "preferred_education_levels": [
+      "Bachelor's Degree",
+      "Graduate / Professional Degree"
+    ],
+    "preferred_professions": [
+      "Software Engineer",
+      "Accountant",
+      "Financial Analyst"
+    ],
+    "preferred_annual_income_ranges": [
+      "LKR 2,400,000 to LKR 4,799,999"
+    ],
+    "preferred_residency_statuses": ["CITIZEN"]
+  }
+]
