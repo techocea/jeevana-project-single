@@ -55,7 +55,7 @@ const EditProfilePage = async ({params}: PageProps) => {
         <div className="space-y-8">
             <div className="flex items-center justify-between gap-x-52 w-full">
                 <TitleHeader title={"Edit Matrimonial Profile"}
-                             description={"Update your profile information inside the dashboard. Approved profiles will generate a review request while the live advertisement remains active."}/>
+                             description={"Update your profile information inside the dashboard. Approved profiles will generate a preview request while the live advertisement remains active."}/>
                 <CancelButton/>
             </div>
 

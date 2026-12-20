@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { orders } from "@/drizzle/schema";
 import { getPackageById } from "@/lib/pricing-packages";
 import { paymentsLk } from "@/utils/payments-lk-client";
-import {getCurrentUser} from "@/app/actions/profile-actions";
+import {getCurrentUser} from "@/lib/get-current-user";
 
 export async function POST(req:NextRequest){
     const { success, data: currentUser} = await getCurrentUser();

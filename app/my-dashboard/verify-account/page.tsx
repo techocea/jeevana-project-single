@@ -2,7 +2,7 @@ import VerificationCardsGrid from "@/components/dashboard/verification-grids";
 import VerificationProcess from "@/components/dashboard/verification-process";
 import TitleHeader from "@/components/dashboard/title-header";
 import {Separator} from "@/components/ui/separator";
-import {getCurrentUser} from "@/app/actions/profile-actions";
+import {getCurrentUser} from "@/lib/get-current-user";
 
 interface PageProps {
     searchParams: Promise<{ mode?: string }>;
@@ -34,7 +34,7 @@ const VerifyAccountPage = async ({searchParams}: PageProps) => {
                     <Separator/>
 
                     {!mode ? (
-                        <VerificationCardsGrid phoneVerified={data.isVerified} nicStatus={"not_submitted"}/>
+                        <VerificationCardsGrid phoneVerified={data.phoneVerified} nicStatus={"not_submitted"}/>
                     ) : (
                         <VerificationProcess mode={mode}/>
                     )}

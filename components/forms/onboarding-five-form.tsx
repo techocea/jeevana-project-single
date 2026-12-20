@@ -85,6 +85,11 @@ function usePreferenceOptions(selectedReligions: string[] = []) {
         }));
     }, [selectedReligions]);
 
+    const maritalOptions = useMemo(
+        () => PERSONAL_DROPDOWNS.marital_statuses.map((sts) => ({label: sts, value: sts})),
+        [],
+    );
+
     const educationOptions = useMemo(
         () => PERSONAL_DROPDOWNS.education_levels.map((edu) => ({label: edu, value: edu})),
         [],
@@ -101,6 +106,7 @@ function usePreferenceOptions(selectedReligions: string[] = []) {
         casteOptions,
         educationOptions,
         incomeOptions,
+        maritalOptions
     };
 }
 
@@ -134,6 +140,7 @@ function OnboardingFormFiveFields({
         casteOptions,
         educationOptions,
         incomeOptions,
+        maritalOptions
     } = usePreferenceOptions(selectedReligions);
 
     return (
@@ -256,46 +263,18 @@ function OnboardingFormFiveFields({
                 </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-4 ">
-                <div className="flex flex-col gap-2">
-                    <Label htmlFor="preferredMaritalStatus">
-                        Marital Status
-                    </Label>
-
-                    <Controller
+                <div className="space-y-2">
+                    <MultiSelectField
                         control={control}
-                        name="preferredMaritalStatus"
-                        render={({field}) => (
-                            <Select
-                                value={field.value ?? ""}
-                                onValueChange={field.onChange}
-                            >
-                                <SelectTrigger
-                                    id="preferredMaritalStatus"
-                                    className="w-full"
-                                >
-                                    <SelectValue placeholder="Select Marital Status"/>
-                                </SelectTrigger>
-
-                                <SelectContent>
-                                    <SelectGroup>
-                                        <SelectItem value="single">
-                                            Single
-                                        </SelectItem>
-                                        <SelectItem value="widowed">
-                                            Widowed
-                                        </SelectItem>
-                                        <SelectItem value="divorced">
-                                            Divorced
-                                        </SelectItem>
-                                    </SelectGroup>
-                                </SelectContent>
-                            </Select>
-                        )}
+                        name="preferredMaritalStatuses"
+                        label="Preferred Marital Statuses"
+                        placeholder="Select marital statuses"
+                        options={maritalOptions}
                     />
 
-                    {errors.preferredMaritalStatus && (
+                    {errors.preferredMaritalStatuses && (
                         <p className="text-sm text-red-600">
-                            {errors.preferredMaritalStatus.message as string}
+                            {errors.preferredMaritalStatuses.message as string}
                         </p>
                     )}
                 </div>
@@ -401,7 +380,7 @@ function OnboardingFormFiveOnboarding({onPrev, onNext, initialData}: stepFivePro
             preferredMaxAge: initialData?.preferredMaxAge || 0,
             preferredMinHeight: initialData?.preferredMinHeight || "",
             preferredMaxHeight: initialData?.preferredMaxHeight || "",
-            preferredMaritalStatus: initialData?.preferredMaritalStatus || "",
+            preferredMaritalStatuses: initialData?.preferredMaritalStatuses || [],
             preferredEducationLevels: initialData?.preferredEducationLevels || [],
             preferredProfessions: initialData?.preferredProfessions || [],
             preferredAnnualIncomeRanges: initialData?.preferredAnnualIncomeRanges || [],
@@ -454,7 +433,7 @@ function OnboardingFormFiveEditing({onNext, initialData}: stepFiveProps) {
             preferredMaxAge: initialData?.preferredMaxAge || 0,
             preferredMinHeight: initialData?.preferredMinHeight || "",
             preferredMaxHeight: initialData?.preferredMaxHeight || "",
-            preferredMaritalStatus: initialData?.preferredMaritalStatus || "",
+            preferredMaritalStatuses: initialData?.preferredMaritalStatuses || [],
             preferredEducationLevels: initialData?.preferredEducationLevels || [],
             preferredProfessions: initialData?.preferredProfessions || [],
             preferredAnnualIncomeRanges: initialData?.preferredAnnualIncomeRanges || [],

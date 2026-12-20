@@ -19,8 +19,6 @@ const ProfilePage = async ({params}: PageProps) => {
     const {profileId} = await params;
     const result = await getUserProfile(profileId);
 
-    // console.log("PROFILE VIEW PROFILE DATA:", result.data);
-
     if (!result.success || !result.data) {
         return (
             <div className="bg-white p-8 rounded-lg border border-[#FCA5A5] text-center shadow-2xs">
@@ -53,7 +51,7 @@ const ProfilePage = async ({params}: PageProps) => {
         <div className="space-y-8">
             <div className="flex items-center justify-between w-full">
                 <TitleHeader title={"My Matrimonial Profile & Advertisement"}
-                             description={"Manage your verified advertisement, confidentiality settings, and review requests."}/>
+                             description={"Manage your verified advertisement, confidentiality settings, and preview requests."}/>
                 <Button size={"lg"}>
                     <Link href={`/my-dashboard/my-profile/${profileId}/edit`} className={"flex items-center gap-2"}>
                         <Pen/> <span>Edit Profile</span>

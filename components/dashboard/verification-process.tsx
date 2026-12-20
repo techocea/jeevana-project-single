@@ -12,7 +12,7 @@ import toast from "react-hot-toast";
 import Image from "next/image";
 import {createSupabaseBrowserClient} from "@/utils/supabase-client";
 import {submitVerificationAction} from "@/app/actions/verification-actions";
-import {getCurrentUser} from "@/app/actions/profile-actions";
+import {getCurrentUser} from "@/lib/get-current-user";
 
 export default function VerificationProcess({mode}: { mode: string }) {
     const router = useRouter();

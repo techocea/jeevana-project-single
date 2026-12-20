@@ -91,7 +91,7 @@ export interface InitialProfileData {
     preferredMaxAge?: number;
     preferredMinHeight?: string;
     preferredMaxHeight?: string;
-    preferredMaritalStatus?: MaritalStatusTypes;
+    preferredMaritalStatuses?: string[];
     preferredReligions?: string[];
     preferredCastes?: string[];
     preferredEducationLevels?: string[];
@@ -167,7 +167,7 @@ export interface StepFiveInitialData {
         preferredMaxAge?: number;
         preferredMinHeight?: string;
         preferredMaxHeight?: string;
-        preferredMaritalStatus?: MaritalStatusTypes;
+        preferredMaritalStatuses?: string[];
         preferredReligions?: string[];
         preferredCastes?: string[];
         preferredEducationLevels?: string[];

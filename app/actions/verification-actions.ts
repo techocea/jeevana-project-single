@@ -2,7 +2,7 @@
 
 import {revalidatePath} from "next/cache";
 import {z} from "zod";
-import {getCurrentUser} from "@/app/actions/profile-actions";
+import {getCurrentUser} from "@/lib/get-current-user";
 import {db} from "@/lib/db";
 import {profiles, verifications} from "@/drizzle/schema";
 import {eq} from "drizzle-orm";

@@ -83,7 +83,7 @@ export const users = pgTable("users", {
 
     status: userStatusEnum("user_status").default("active").notNull(),
     membership: membershipEnum("membership_plan").default("free_tier"),
-    isVerified: boolean("is_verified").default(false),
+    phoneVerified: boolean("phone_verified").default(false),
 
     createdAt: timestamp("created_at").defaultNow().notNull(),
 });
@@ -251,7 +251,7 @@ export const partnerPreferences = pgTable("partner_preferences", {
     preferredMaxHeight: text("preferred_max_height"),
     preferredReligions: text("preferred_religions").array(),
     preferredCastes: text("preferred_castes").array(),
-    preferredMaritalStatuses: text("preferred_marital_statuses"),
+    preferredMaritalStatuses: text("preferred_marital_statuses").array(),
     preferredEducationLevels: text("preferred_education_levels").array(),
     preferredProfessions: text("preferred_professions").array(),
     preferredAnnualIncomeRanges: text("preferred_annual_income_ranges").array(),

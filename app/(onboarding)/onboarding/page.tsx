@@ -22,7 +22,7 @@ interface PageProps {
 const OnboardingPage = async ({ searchParams }: PageProps) => {
   const resolvedSearchParams = searchParams ? await searchParams : {};
   const isReviewMode =
-    resolvedSearchParams.mode === "review" ||
+    resolvedSearchParams.mode === "preview" ||
     resolvedSearchParams.mode === "edit" ||
     !!resolvedSearchParams.step;
 
@@ -50,7 +50,7 @@ const OnboardingPage = async ({ searchParams }: PageProps) => {
   const savedStepString = userRecord?.onboardingStep || "START";
 
   if (savedStepString === "COMPLETED" && !isReviewMode) {
-    redirect(`/my-dashboard/my-profile/${profiles.id}`);
+    redirect(`/onboarding/${profiles.id}/preview`);
   }
 
   const stepFromQuery = resolvedSearchParams.step

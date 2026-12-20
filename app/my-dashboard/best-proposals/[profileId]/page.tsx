@@ -15,7 +15,6 @@ interface PageProps {
     params: Promise<{ profileId: string }>;
 }
 
-
 const ViewProfilePage = async ({params}: PageProps) => {
     const {profileId} = await params;
     const result = await getUserProfile(profileId);

@@ -263,7 +263,7 @@ const ViewProfilePage = async ({params}: PageProps) => {
                                 <div className="flex justify-between gap-4 border-b border-[#F2ECE3] pb-2">
                                     <span className="text-[#635A50] block mb-1">Marital Status</span>
                                     <span className="font-medium text-[#1E1B18] text-right">
-                      {profile.partnerPreferences.preferredMaritalStatuses?.toLocaleUpperCase()}
+                      {profile.partnerPreferences.preferredMaritalStatuses?.join(",")}
                     </span>
                                 </div>
                                 <div className="flex justify-between gap-4 border-b border-[#F2ECE3] pb-2">
