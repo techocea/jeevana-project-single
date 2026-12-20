@@ -21,17 +21,16 @@ const PaymentSuccessContent = () => {
 
     useEffect(() => {
         if (!orderId) {
-            // eslint-disable-next-line react-hooks/set-state-in-effect
             setState("error");
             return;
         }
 
         let cancelled = false;
         let attempts = 0;
+        let timeoutId: ReturnType<typeof setTimeout> | undefined;
 
         const poll = async () => {
             const result = await getOrderStatus(orderId);
-
             if (cancelled) return;
 
             if (!result.success || !result.data) {
@@ -57,15 +56,17 @@ const PaymentSuccessContent = () => {
                 return;
             }
 
-            setTimeout(poll, POLL_INTERVAL_MS);
+            timeoutId = setTimeout(poll, POLL_INTERVAL_MS);
         };
 
         poll();
 
         return () => {
             cancelled = true;
+            if (timeoutId) clearTimeout(timeoutId);
         };
     }, [orderId]);
+
 
     return (
         <div className="min-h-[60vh] flex items-center justify-center px-6">

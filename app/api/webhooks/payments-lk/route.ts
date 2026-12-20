@@ -48,77 +48,70 @@ export async function POST(req: NextRequest) {
 
 
 async function handlePaymentSucceeded(orderId: string, amountCents: number) {
-    const order = await db.query.orders.findFirst({where: eq(orders.id, orderId)});
+    const order = await db.query.orders.findFirst({ where: eq(orders.id, orderId) });
 
     if (!order) {
         console.error("[PAYMENTS_LK_WEBHOOK_UNKNOWN_ORDER]:", orderId);
         return;
     }
 
-    if (order.status === "paid") {
-        return; // already processed — duplicate delivery, do nothing
-    }
+    if (order.status === "paid") return;
 
     if (order.amountCents !== amountCents) {
-        // Amount mismatch between what we charged for and what Payments.lk
-        // says was paid — treat as suspicious rather than silently trusting it.
         console.error("[PAYMENTS_LK_WEBHOOK_AMOUNT_MISMATCH]:", {
             orderId,
             expected: order.amountCents,
-            got: amountCents
+            got: amountCents,
         });
         return;
     }
-    // 1. orders.status: pending -> paid
-    await db
-        .update(orders)
-        .set({status: "paid", paidAt: new Date(), updatedAt: new Date()})
-        .where(eq(orders.id, order.id));
 
-    // 2. subscriptions: inactive/expired -> active, extend expiry
     const packageDef = getPackageById(order.packageId);
     const durationDays = packageDef?.durationDays ?? 30;
 
-    const existingSub = await db.query.subscriptions.findFirst({
-        where: eq(subscriptions.userId, order.userId),
-    });
+    await db.transaction(async (tx) => {
+        await tx
+            .update(orders)
+            .set({ status: "paid", paidAt: new Date(), updatedAt: new Date() })
+            .where(eq(orders.id, order.id));
 
-    // If they still have active time left, extend from the existing expiry
-    // rather than from now — renewing a couple days early shouldn't cost
-    // them those remaining days.
-    const baseDate =
-        existingSub?.status === "active" && existingSub.expiresAt && existingSub.expiresAt > new Date()
-            ? existingSub.expiresAt
-            : new Date();
+        const existingSub = await tx.query.subscriptions.findFirst({
+            where: eq(subscriptions.userId, order.userId),
+        });
 
-    const newExpiresAt = new Date(baseDate.getTime() + durationDays * 24 * 60 * 60 * 1000);
+        const baseDate =
+            existingSub?.status === "active" && existingSub.expiresAt && existingSub.expiresAt > new Date()
+                ? existingSub.expiresAt
+                : new Date();
 
-    await db
-        .insert(subscriptions)
-        .values({
-            userId: order.userId,
-            packageId: order.packageId,
-            packageName: order.packageName,
-            status: "active",
-            startedAt: existingSub?.startedAt ?? new Date(),
-            expiresAt: newExpiresAt,
-            lastOrderId: order.id,
-            updatedAt: new Date(),
-        })
-        .onConflictDoUpdate({
-            target: subscriptions.userId,
-            set: {
+        const newExpiresAt = new Date(baseDate.getTime() + durationDays * 24 * 60 * 60 * 1000);
+
+        await tx
+            .insert(subscriptions)
+            .values({
+                userId: order.userId,
                 packageId: order.packageId,
                 packageName: order.packageName,
                 status: "active",
+                startedAt: existingSub?.startedAt ?? new Date(),
                 expiresAt: newExpiresAt,
                 lastOrderId: order.id,
                 updatedAt: new Date(),
-            },
-        });
-
-    // TODO: send a payment-confirmation email/notification here if you want one.
+            })
+            .onConflictDoUpdate({
+                target: subscriptions.userId,
+                set: {
+                    packageId: order.packageId,
+                    packageName: order.packageName,
+                    status: "active",
+                    expiresAt: newExpiresAt,
+                    lastOrderId: order.id,
+                    updatedAt: new Date(),
+                },
+            });
+    });
 }
+
 
 
 async function handlePaymentFailed(orderId: string) {

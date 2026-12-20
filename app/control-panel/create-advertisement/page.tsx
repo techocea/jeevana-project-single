@@ -162,7 +162,7 @@ const CreateAdPage = ({ initialData }: { initialData: InitialProfileData }) => {
                   {/* SECTION 7: Admin Overrides */}
                   <section className="bg-white border border-muted-foreground/50 rounded-lg p-5 shadow-sm">
                     <div className="flex items-center gap-2 mb-4 border-b border-muted-foreground  pb-2">
-                      <ShieldCogCorner size={26} className="text-secondary" />
+                      <ShieldCogCorner size={26} className="text-primary" />
                       <h4 className="text-black font-newsreader text-xl">
                         Admin Overrides
                       </h4>

@@ -28,7 +28,6 @@ export default async function ControlPanelDashboard() {
         getProvinceDemographics(),
     ])
 
-    console.log("OVERALL DEMOGRAPHICS:", ageDemographics, provinceDemographics);
 
     return (
         <div className="flex flex-1 flex-col">
