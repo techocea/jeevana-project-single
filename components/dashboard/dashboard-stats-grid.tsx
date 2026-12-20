@@ -49,15 +49,15 @@ export default function DashboardStatsGrid({
             subtitle: "Awaiting your response",
             icon: Users,
             label: "view invitations",
-            href: "/recieved-invitations",
+            href: "/invitations",
         },
         {
-            title: "Profile & Account",
+            title: "Account Verification",
             value: viewedProfiles.toLocaleString(),
             subtitle: "Advertisement:",
             icon: UserCheck,
-            label: "manage profile",
-            href: "/my-profile",
+            label: "verify account",
+            href: "/verify-account",
         },
     ];
 

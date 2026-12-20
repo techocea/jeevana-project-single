@@ -11,7 +11,11 @@ import {getSupabaseAdmin} from "@/utils/supabase-admin";
 const SubmitVerificationSchema = z.object({
     documentFrontUrl: z.string().min(1, "Front NIC image is required"),
     documentBackUrl: z.string().min(1, "Back NIC image is required"),
-    idNumber: z.string().min(1, "NIC / ID Number is required"),
+    idNumber: z
+        .string()
+        .trim()
+        .regex(/^(\d{9}[vVxX]|\d{12})$/, "Enter a valid NIC number")
+        .transform((v) => v.toUpperCase()),
 });
 
 export type SubmitVerificationInput = z.infer<typeof SubmitVerificationSchema>;
@@ -29,6 +33,13 @@ export async function submitVerificationAction(input: SubmitVerificationInput) {
             };
         }
 
+        const ownsPath = (path: string) =>
+            path.startsWith(`${currentUser.id}/`) && !path.includes("..");
+
+        if (!ownsPath(validatedData.documentFrontUrl) || !ownsPath(validatedData.documentBackUrl)) {
+            return {success: false, message: "Invalid document upload. Please try again."};
+        }
+
         const profile = await db.query.profiles.findFirst({
             where: eq(profiles.userId, currentUser.id),
             columns: { id: true },
@@ -39,6 +50,15 @@ export async function submitVerificationAction(input: SubmitVerificationInput) {
                 success: false,
                 message: "Profile record not found. Please complete basic onboarding first.",
             };
+        }
+
+        const existing = await db.query.verifications.findFirst({
+            where: eq(verifications.profileId, profile.id),
+            columns: {status: true},
+        });
+
+        if (existing?.status === "verified") {
+            return {success: false, message: "Your NIC is already verified."};
         }
 
         await db
@@ -63,8 +83,7 @@ export async function submitVerificationAction(input: SubmitVerificationInput) {
                 },
             });
 
-        revalidatePath("/my-dashboard");
-        revalidatePath("/verify-account");
+        revalidatePath("/my-dashboard/verify-account");
 
         return {
             success: true,
@@ -103,17 +122,15 @@ async function signDocument(value: string | null) {
     return data.signedUrl;
 }
 
-export async function getVerificationForReview(profileId: string) {
-    if (!UUID_RE.test(profileId)) {
+export async function getVerificationForReview(verificationId: string) {
+    if (!UUID_RE.test(verificationId)) {
         return {success: false as const, data: null, error: "Not found"};
     }
 
     try {
-        const {isAuthorized, error} = await validateAdmin();
+        const {isAuthorized} = await validateAdmin();
 
-        if (!isAuthorized) {
-            return {success: false, error};
-        }
+        if (!isAuthorized) return {success: false, error: "Forbidden"};
 
         const [row] = await db
             .select({
@@ -124,11 +141,12 @@ export async function getVerificationForReview(profileId: string) {
             .from(verifications)
             .innerJoin(profiles, eq(verifications.profileId, profiles.id))
             .leftJoin(users, eq(profiles.userId, users.id))
-            .where(eq(verifications.profileId, profileId))
+            .where(eq(verifications.id, verificationId))
             .orderBy(desc(verifications.createdAt))
             .limit(1);
 
         if (!row) return {success: false as const, data: null, error: "Not found"};
+
 
         const [frontUrl, backUrl] = await Promise.all([
             signDocument(row.verification.documentFrontUrl),
@@ -172,11 +190,11 @@ export async function approveVerification(verificationId: string) {
 
             await tx
                 .update(profiles)
-                .set({isVerified: true, updatedAt: new Date()})
+                .set({isVerified: true, status: "approved", updatedAt: new Date()})
                 .where(eq(profiles.id, updated.profileId));
         });
 
-        revalidatePath("/control-panel/verification"); // adjust to your real admin routes
+        revalidatePath("/control-panel/verification");
         return {success: true};
     } catch (error: any) {
         if (error?.message === "NOT_PENDING") {

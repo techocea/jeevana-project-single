@@ -1,7 +1,7 @@
 import type {Metadata} from "next";
 import {SiteHeader} from "@/components/layout/site-header";
 import {Toaster} from "react-hot-toast";
-import {getCurrentUser} from "@/app/actions/profile-actions";
+import {getCurrentUser} from "@/lib/get-current-user";
 import {redirect} from "next/navigation";
 import {ADMIN_NAV_ITEMS} from "@/lib/constants";
 import UserSidebar from "@/components/layout/user-sidebar";
@@ -25,6 +25,12 @@ export default async function DashboardLayout({
     }
 
     const role: AppRole = currentUser?.role;
+
+    if (role !== "admin" && role !== "staff") {
+        redirect("/admin");
+    }
+
+
 
     return (
         <div className="min-h-screen bg-background flex flex-col">

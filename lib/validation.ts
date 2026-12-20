@@ -82,7 +82,7 @@ export const stepFiveSchema = z.object({
     preferredMaxAge: z.number().int().positive().optional(),
     preferredMinHeight: z.string().optional(),
     preferredMaxHeight: z.string().optional(),
-    preferredMaritalStatus: z.array(z.string()).default([]),
+    preferredMaritalStatuses:  z.array(z.string()).default([]),
     preferredReligions: z.array(z.string()).default([]),
     preferredCastes: z.array(z.string()).default([]),
     preferredEducationLevels: z.array(z.string()).default([]),

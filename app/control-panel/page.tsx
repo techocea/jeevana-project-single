@@ -8,7 +8,7 @@ import {
     getSalesAdsMonthly
 } from "@/app/actions/dashboard-actions";
 import AgeDemographicsChart from "@/components/dashboard/age-demographics-chart";
-import {getCurrentUser} from "@/app/actions/profile-actions";
+import {getCurrentUser} from "@/lib/get-current-user";
 import {Separator} from "@/components/ui/separator";
 import ProvinceDemographicsChart from "@/components/dashboard/province-demographics-chart";
 import {demoSalesData} from "@/lib/constants";

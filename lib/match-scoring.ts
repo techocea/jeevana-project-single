@@ -28,13 +28,13 @@ export function scoreCandidate(
         reasons.push("Age within preference");
     }
 
-    if (
-        candidate.maritalStatus &&
-        prefs.preferredMaritalStatuses === candidate.maritalStatus
-    ) {
-        score += 20;
-        reasons.push("Marital status matched");
-    }
+    // if (
+    //     candidate.maritalStatus &&
+    //     prefs.preferredMaritalStatuses === candidate.maritalStatus
+    // ) {
+    //     score += 20;
+    //     reasons.push("Marital status matched");
+    // }
 
     if (inList(prefs.preferredEducationLevels, candidate.educationLevel)) {
         score += 20;

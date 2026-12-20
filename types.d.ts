@@ -22,7 +22,7 @@ export type BadHabitTypes = "never" | "occasionally" | "regularly";
 export type TabTypes = "all" | "pending" | "approved" | "rejected";
 export type MailRoutingTargetTypes = "owner" | "candidate" | "both";
 export type ProfileStatusTypes = "pending" | "approved" | "rejected";
-export type VerificationStatusTypes = "not_submitted" | "pending" | "verified" | "rejected";
+export type VerificationStatusTypes = "pending" | "verified" | "rejected";
 export type FoodHabitTypes = "vegetarian" | "non_vegetarian" | "vegan";
 export type MembershipTypes = "free_tier" | "classical" | "heritage";
 export type MaritalStatusTypes = "single" | "divorced" | "widowed";
@@ -91,7 +91,7 @@ export interface InitialProfileData {
     preferredMaxAge?: number;
     preferredMinHeight?: string;
     preferredMaxHeight?: string;
-    preferredMaritalStatus?: MaritalStatusTypes;
+    preferredMaritalStatuses?: string[];
     preferredReligions?: string[];
     preferredCastes?: string[];
     preferredEducationLevels?: string[];
@@ -167,7 +167,7 @@ export interface StepFiveInitialData {
         preferredMaxAge?: number;
         preferredMinHeight?: string;
         preferredMaxHeight?: string;
-        preferredMaritalStatus?: string[];
+        preferredMaritalStatuses?: string[];
         preferredReligions?: string[];
         preferredCastes?: string[];
         preferredEducationLevels?: string[];

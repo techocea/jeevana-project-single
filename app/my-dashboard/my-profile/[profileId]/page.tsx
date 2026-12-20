@@ -1,8 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
 import {Button} from "@/components/ui/button";
+import {Badge} from "@/components/ui/badge";
 import {getUserProfile} from "@/app/actions/profile-actions";
-import {AlertCircle, Dot, EyeOff, Pen} from "lucide-react";
+import {AlertCircle, CheckCircle2, Dot, EyeOff, Pen} from "lucide-react";
+import {Label} from "@/components/ui/label";
 import {getProfileStatusBadge} from "@/helpers/get-status-badge";
 import TitleHeader from "@/components/dashboard/title-header";
 import {Separator} from "@/components/ui/separator";
@@ -16,8 +18,6 @@ interface PageProps {
 const ProfilePage = async ({params}: PageProps) => {
     const {profileId} = await params;
     const result = await getUserProfile(profileId);
-
-    // console.log("PROFILE VIEW PROFILE DATA:", result.data);
 
     if (!result.success || !result.data) {
         return (
@@ -51,7 +51,7 @@ const ProfilePage = async ({params}: PageProps) => {
         <div className="space-y-8">
             <div className="flex items-center justify-between w-full">
                 <TitleHeader title={"My Matrimonial Profile & Advertisement"}
-                             description={"Manage your verified advertisement, confidentiality settings, and review requests."}/>
+                             description={"Manage your verified advertisement, confidentiality settings, and preview requests."}/>
                 <Button size={"lg"}>
                     <Link href={`/my-dashboard/my-profile/${profileId}/edit`} className={"flex items-center gap-2"}>
                         <Pen/> <span>Edit Profile</span>
@@ -72,6 +72,7 @@ const ProfilePage = async ({params}: PageProps) => {
                         <span className="text-xs text-[#665D52]">
                 Submitted: {submittedAt}
               </span>
+                        <span className="text-[#8C8375]"><Dot/></span>
                         <span className="flex gap-1">
                             {profile.status === "pending" ? getProfileStatusBadge("pending") :
                                 profile.status === "approved" ? getProfileStatusBadge("approved") :

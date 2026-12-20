@@ -2,6 +2,10 @@ import {createServerClient} from "@supabase/ssr";
 import {NextResponse, type NextRequest} from "next/server";
 
 export async function proxy(request: NextRequest) {
+    if (request.headers.has("next-action") || request.method !== "GET") {
+        return NextResponse.next();
+    }
+
     let response = NextResponse.next({
         request: {headers: request.headers},
     });
@@ -28,8 +32,10 @@ export async function proxy(request: NextRequest) {
 
     // Fetch the current session details
     const {
-        data: {user},
-    } = await supabase.auth.getUser();
+        data
+    } = await supabase.auth.getClaims();
+    const claims = data?.claims;
+    const user = claims ? {app_metadata: claims.app_metadata} : null;
 
     const nextUrl = request.nextUrl;
 
@@ -46,9 +52,9 @@ export async function proxy(request: NextRequest) {
 
         const role = user.app_metadata?.role;
 
-        // if (role !== "admin" && role !== "staff") {
-        //     return redirectTo("/admin");
-        // }
+        if (role !== "admin" && role !== "staff") {
+            return redirectTo("/admin");
+        }
     }
 
     if (nextUrl.pathname === "/admin" && user) {

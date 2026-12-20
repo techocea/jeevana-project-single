@@ -1,10 +1,8 @@
-import Image from "next/image";
-import {Badge} from "@/components/ui/badge";
+
 import {
     getUserProfile,
 } from "@/app/actions/profile-actions";
-import {Label} from "@/components/ui/label";
-import {getProfileStatusBadge} from "@/helpers/get-status-badge";
+
 import Breadcrumbs from "@/components/dashboard/breadcrumbs";
 import {
     Card,
@@ -12,16 +10,13 @@ import {
     CardTitle,
     CardDescription,
     CardContent,
-    CardFooter,
 } from "@/components/ui/card"
-import {createClient} from "@/utils/supabase";
 import TitleHeader from "@/components/dashboard/title-header";
 import {Separator} from "@/components/ui/separator";
 import {
     MapPin,
     Briefcase,
     GraduationCap,
-    Users,
     Heart,
     Lock, AlertCircle,
 } from "lucide-react";
@@ -59,7 +54,7 @@ const ViewProfilePage = async ({params}: PageProps) => {
     }
 
     const profile = result.data;
-    // console.log("profile data:", profile);
+    console.log("profile data:", profile);
 
     const displayName = profile.fullName;
     const profileImage = profile.profilePic || "/images/demo-profile-pic.png";
@@ -263,7 +258,7 @@ const ViewProfilePage = async ({params}: PageProps) => {
                                 <div className="flex justify-between gap-4 border-b border-[#F2ECE3] pb-2">
                                     <span className="text-[#635A50] block mb-1">Marital Status</span>
                                     <span className="font-medium text-[#1E1B18] text-right">
-                      {profile.partnerPreferences.preferredMaritalStatuses?.toLocaleUpperCase()}
+                      {profile.partnerPreferences.preferredMaritalStatuses?.join(",")}
                     </span>
                                 </div>
                                 <div className="flex justify-between gap-4 border-b border-[#F2ECE3] pb-2">

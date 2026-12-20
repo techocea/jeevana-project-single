@@ -23,7 +23,7 @@ import {
 import {useMemo} from "react";
 import {MultiSelectField} from "@/components/landing/multi-select-combobox";
 import {
-    GROUPS_PROFESSIONS, MARITAL_STATUSES,
+    GROUPS_PROFESSIONS,
     PERSONAL_DROPDOWNS, RELIGIONS_AND_CASTES,
 } from "@/lib/constants";
 import TitleHeader from "../dashboard/title-header";
@@ -57,12 +57,6 @@ function useHeightOptions() {
 }
 
 function usePreferenceOptions(selectedReligions: string[] = []) {
-    const maritalOptions = useMemo(
-        () =>
-            PERSONAL_DROPDOWNS.marital_statuses.map((sts) => ({label: sts, value: sts})),
-        [],
-    );
-
     const professionOptions = useMemo(
         () =>
             GROUPS_PROFESSIONS.flatMap((group) =>
@@ -91,6 +85,11 @@ function usePreferenceOptions(selectedReligions: string[] = []) {
         }));
     }, [selectedReligions]);
 
+    const maritalOptions = useMemo(
+        () => PERSONAL_DROPDOWNS.marital_statuses.map((sts) => ({label: sts, value: sts})),
+        [],
+    );
+
     const educationOptions = useMemo(
         () => PERSONAL_DROPDOWNS.education_levels.map((edu) => ({label: edu, value: edu})),
         [],
@@ -102,12 +101,12 @@ function usePreferenceOptions(selectedReligions: string[] = []) {
     );
 
     return {
-        maritalOptions,
         professionOptions,
         religionOptions,
         casteOptions,
         educationOptions,
         incomeOptions,
+        maritalOptions
     };
 }
 
@@ -136,12 +135,12 @@ function OnboardingFormFiveFields({
         }) ?? [];
 
     const {
-        maritalOptions,
         professionOptions,
         religionOptions,
         casteOptions,
         educationOptions,
         incomeOptions,
+        maritalOptions
     } = usePreferenceOptions(selectedReligions);
 
     return (
@@ -264,17 +263,18 @@ function OnboardingFormFiveFields({
                 </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-4 ">
-                <div className="spac-y-2">
+                <div className="space-y-2">
                     <MultiSelectField
                         control={control}
-                        name="preferredMaritalStatus"
-                        label="Preferred Marital Status"
-                        placeholder="Select marital status"
+                        name="preferredMaritalStatuses"
+                        label="Preferred Marital Statuses"
+                        placeholder="Select marital statuses"
                         options={maritalOptions}
                     />
-                    {errors.preferredMaritalStatus && (
+
+                    {errors.preferredMaritalStatuses && (
                         <p className="text-sm text-red-600">
-                            {errors.preferredMaritalStatus.message as string}
+                            {errors.preferredMaritalStatuses.message as string}
                         </p>
                     )}
                 </div>
@@ -380,7 +380,7 @@ function OnboardingFormFiveOnboarding({onPrev, onNext, initialData}: stepFivePro
             preferredMaxAge: initialData?.preferredMaxAge || 0,
             preferredMinHeight: initialData?.preferredMinHeight || "",
             preferredMaxHeight: initialData?.preferredMaxHeight || "",
-            preferredMaritalStatus: initialData?.preferredMaritalStatus || [],
+            preferredMaritalStatuses: initialData?.preferredMaritalStatuses || [],
             preferredEducationLevels: initialData?.preferredEducationLevels || [],
             preferredProfessions: initialData?.preferredProfessions || [],
             preferredAnnualIncomeRanges: initialData?.preferredAnnualIncomeRanges || [],
@@ -433,7 +433,7 @@ function OnboardingFormFiveEditing({onNext, initialData}: stepFiveProps) {
             preferredMaxAge: initialData?.preferredMaxAge || 0,
             preferredMinHeight: initialData?.preferredMinHeight || "",
             preferredMaxHeight: initialData?.preferredMaxHeight || "",
-            preferredMaritalStatus: initialData?.preferredMaritalStatus || [],
+            preferredMaritalStatuses: initialData?.preferredMaritalStatuses || [],
             preferredEducationLevels: initialData?.preferredEducationLevels || [],
             preferredProfessions: initialData?.preferredProfessions || [],
             preferredAnnualIncomeRanges: initialData?.preferredAnnualIncomeRanges || [],

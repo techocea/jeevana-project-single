@@ -7,6 +7,7 @@ import React from "react";
 import UserSidebar from "@/components/layout/user-sidebar";
 import {AppRole} from "@/types";
 import {getNavItems} from "@/lib/constants";
+import {db} from "@/lib/db";
 
 export const metadata: Metadata = {
     title: "My Dashboard | Jeevana Matrimony",

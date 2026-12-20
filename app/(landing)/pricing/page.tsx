@@ -10,8 +10,10 @@ import {
     CardDescription,
     CardFooter,
 } from "@/components/ui/card";
+import Image from "next/image";
 import {Button} from "@/components/ui/button";
 import {CircleCheck, CircleX, Loader2} from "lucide-react";
+import { PRICING_FEATURES} from "@/lib/constants";
 import toast from "react-hot-toast";
 import {PRICING_PACKAGES} from "@/lib/pricing-packages";
 
@@ -67,13 +69,13 @@ const PricingPage = () => {
                             <Card
                                 key={pkg.id}
                                 className={`relative overflow-visible shadow-lg flex flex-col p-6 ${pkg.id === 2
-                                    ? "bg-primary/80 text-black md:scale-105"
+                                    ? "bg-muted-foreground/30 text-black md:scale-105"
                                     : "bg-background"
                                 }`}
                             >
                                 {pkg.id === 2 ? (
                                     <div
-                                        className="absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-secondary px-4 py-1.5 text-xs font-semibold text-white shadow-sm uppercase">
+                                        className="absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-white shadow-sm uppercase">
                                         Most Popular
                                     </div>
                                 ) : null}
@@ -83,7 +85,7 @@ const PricingPage = () => {
                                             {pkg.name}
                                         </CardTitle>
                                         <CardDescription
-                                            className={`${pkg.id === 2 ? "text-black" : "text-black/80"}`}
+                                            className={"text-black"}
                                         >
                                             {pkg.description}
                                         </CardDescription>
@@ -104,7 +106,7 @@ const PricingPage = () => {
                                                 <li
                                                     key={idx}
                                                     className={`text-sm flex items-center gap-2 ${isFirstCardLastItem
-                                                        ? "text-muted-foreground/70"
+                                                        ? "text-black"
                                                         : ""
                                                     }`}
                                                 >
@@ -131,7 +133,6 @@ const PricingPage = () => {
                                 <CardFooter className="flex flex-col px-0">
                                     <Button
                                         size="lg"
-                                        variant={pkg.id === 2 ? "secondary" : "default"}
                                         className="w-full"
                                         disabled={loadingPackageId !== null}
                                         onClick={() => handleSelectPackage(pkg.id)}

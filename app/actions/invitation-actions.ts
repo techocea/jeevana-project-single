@@ -117,50 +117,6 @@ export async function sendInvitation(receiverProfileId: string, message?: string
     }
 }
 
-export async function withdrawInvitation(invitationId: string) {
-    try {
-        const { success, data: currentUser } = await getCurrentUser();
-        if (!success || !currentUser) {
-            return { success: false, error: "Unauthorized" };
-        }
-
-        const senderProfile = await getOwnProfile(currentUser.id);
-        if (!senderProfile) {
-            return { success: false, error: "Profile not found." };
-        }
-
-        const invitation = await db.query.invitations.findFirst({
-            where: eq(invitations.id, invitationId),
-        });
-
-        if (!invitation) {
-            return { success: false, error: "Invitation not found." };
-        }
-
-        if (invitation.senderProfileId !== senderProfile.id) {
-            return { success: false, error: "You do not have access to this invitation." };
-        }
-
-        if (invitation.status !== "pending") {
-            return { success: false, error: "Only pending invitations can be withdrawn." };
-        }
-
-        await db
-            .delete(invitations)
-            .where(
-                and(
-                    eq(invitations.id, invitationId),
-                    eq(invitations.status, "pending"),
-                ),
-            );
-
-        return { success: true };
-    } catch (error: any) {
-        console.error("[WITHDRAW_INVITATION_CRASH]:", error);
-        return { success: false, error: "Failed to withdraw invitation." };
-    }
-}
-
 export async function respondToInvitation(invitationId: string, action: "accept" | "decline") {
     try {
         const { success, data: currentUser } = await getCurrentUser();
@@ -226,6 +182,7 @@ export async function respondToInvitation(invitationId: string, action: "accept"
         return { success: false, error: error.message || "Failed to respond to invitation." };
     }
 }
+
 
 export async function getSentInvitations() {
     const { success, data: currentUser } = await getCurrentUser();

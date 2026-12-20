@@ -81,7 +81,7 @@ export async function loginAdmin(data: AuthLoginValues) {
 
     if (!parsed.success) {
         return {
-            succes: false,
+            success: false,
             error: "Validation failed",
             fields: z.treeifyError(parsed.error).errors,
         };
@@ -100,18 +100,15 @@ export async function loginAdmin(data: AuthLoginValues) {
         return {success: false, error: "Invalid admin email or password."};
     }
 
-
     const role = authData.user.app_metadata?.role as AppRole | undefined;
     const allowedRoles: AppRole[] = ["admin", "staff"];
-
 
     if (!role || !allowedRoles.includes(role)) {
         await supabase.auth.signOut();
         return {success: false, error: "Access denied. Administrative privileges required."};
     }
 
-    redirect("/control-panel");
-
+    return {success: true};
 }
 
 export async function registerUser(data: AuthRegisterValues) {

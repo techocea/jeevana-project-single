@@ -3,7 +3,7 @@ import {and, asc, desc, eq, ilike, isNotNull, or} from "drizzle-orm";
 import {partnerPreferences, profileMatches, profiles} from "@/drizzle/schema";
 import {calculateUserMatchesAction} from "@/app/actions/matchmaking-action";
 import MatchingProfileCard from "@/components/landing/matching-profile-card";
-import {getCurrentUser} from "@/app/actions/profile-actions";
+import {getCurrentUser} from "@/lib/get-current-user";
 import {Button} from "@/components/ui/button";
 import {AlertCircle, Pen, Search} from "lucide-react";
 import TitleHeader from "@/components/dashboard/title-header";

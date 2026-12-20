@@ -57,7 +57,7 @@ const Header = () => {
                             alt="matrimony, matrimonial ads, marriage bureau, find life partner, wedding ads, jeevana matrimony"
                             width={120}
                             height={50}
-                            className="object-cover"
+                            style={{width: "auto", height: "auto"}}
                         />
                     </div>
                     <div className="hidden md:flex items-center gap-4">

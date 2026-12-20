@@ -2,11 +2,9 @@ import VerificationCardsGrid from "@/components/dashboard/verification-grids";
 import VerificationProcess from "@/components/dashboard/verification-process";
 import TitleHeader from "@/components/dashboard/title-header";
 import {Separator} from "@/components/ui/separator";
-import {getCurrentUser, getUserProfile} from "@/app/actions/profile-actions";
-import {db} from "@/lib/db";
+import {getCurrentUser} from "@/lib/get-current-user";
 import {redirect} from "next/navigation";
-import {desc, eq} from "drizzle-orm";
-import {verifications} from "@/drizzle/schema";
+import {getMyNicVerification} from "@/helpers/get-nic-verification";
 
 interface PageProps {
     searchParams: Promise<{ mode?: string }>;
@@ -19,30 +17,13 @@ const VerifyAccountPage = async ({searchParams}: PageProps) => {
             ? "phone"
             : params.mode === "nic"
                 ? "nic" : undefined;
+
     const {data} = await getCurrentUser();
-    if (!data) return null;
 
-    const {data: profile} = await getUserProfile(data.id);
-    console.log("profile",profile);
+    if (!data) redirect("/auth");
 
-    const [latest] = profile
-        ? await db
-            .select({
-                status: verifications.status,
-                rejectionReason: verifications.rejectionReason,
-            })
-            .from(verifications)
-            .where(eq(verifications.profileId, profile.id))
-            .orderBy(desc(verifications.createdAt))
-            .limit(1)
-        : [];
+    const nic = await getMyNicVerification(data.id);
 
-    const nicStatus = profile?.isVerified ? "verified" : (latest?.status ?? "not_submitted");
-
-    // Block opening the NIC form directly by URL when a resubmission isn't allowed
-    if (mode === "nic" && (nicStatus === "pending" || nicStatus === "verified")) {
-        redirect("/my-dashboard/verify-account");
-    }
     return (
         <div className="flex flex-1 flex-col">
             <div className="@container/main flex flex-1 flex-col gap-2">
@@ -57,10 +38,10 @@ const VerifyAccountPage = async ({searchParams}: PageProps) => {
 
                     <Separator/>
 
-                    {!mode ? (
-                        <VerificationCardsGrid phoneVerified={profile?.isVerified} nicStatus={nicStatus}/>
-                    ) : (
+                    {mode && !(mode === "nic" && nic.status === "verified") ? (
                         <VerificationProcess mode={mode}/>
+                    ) : (
+                        <VerificationCardsGrid phoneVerified={data.phoneVerified} nicStatus={nic.status}/>
                     )}
                 </div>
             </div>

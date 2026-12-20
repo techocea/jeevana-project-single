@@ -41,9 +41,8 @@ const OnboardingPageClient = ({
                 throw new Error(result.error || "Failed to preserve session progress.");
             }
 
-            if (result.isFinished) {
-                router.push(`/onboarding/${result.profileId}/ad-preview`);
-                // router.push(`/pricing?profileId=${result.profileId}`);
+            if (result.profileId && result.isFinished) {
+                window.location.assign(`/onboarding/${result.profileId}/preview`);
             } else {
                 setCurrentStep((prev) => prev + 1);
             }

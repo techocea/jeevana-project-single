@@ -7,10 +7,10 @@ import {
 } from "@/drizzle/schema";
 import {createClient} from "@/utils/supabase";
 import {and, eq, gte, lte, desc, ilike, ne, sql, count} from "drizzle-orm";
-import {AppRole, SearchFilters} from "@/types";
+import { SearchFilters} from "@/types";
 import {revalidatePath} from "next/cache";
 import {calculateUserMatchesAction} from "@/app/actions/matchmaking-action";
-import {MARITAL_STATUSES} from "@/lib/constants";
+import {getCurrentUser as getCurrentUserCached} from "@/lib/get-current-user";
 import {getAccurateAge} from "@/helpers/format-date";
 
 const NEXT_STEP_POINTER = {
@@ -30,43 +30,8 @@ type CombinedUpdateInput = Partial<typeof profiles.$inferInsert> &
     Partial<typeof partnerPreferences.$inferInsert>;
 
 // USER PROFILE ACTIONS
-const VALID_ROLES: AppRole[] = ["admin", "staff", "user"];
-
 export async function getCurrentUser() {
-    const supabase = await createClient();
-    const {
-        data: {user: authedUser},
-        error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !authedUser) {
-        return {
-            success: false,
-            data: null,
-            error: "Unauthorized",
-        };
-    }
-
-    const dbUser = await db.query.users.findFirst({
-        where: eq(users.id, authedUser.id),
-    });
-
-    const metaRole = authedUser.app_metadata?.role as AppRole | undefined;
-    const role: AppRole =
-        metaRole && VALID_ROLES.includes(metaRole) ? metaRole : "user";
-
-    const userProfile = {
-        ...(dbUser ?? {}),
-        id: authedUser.id,
-        email: authedUser.email ?? "",
-        fullName:
-            dbUser?.fullName ||
-            authedUser.user_metadata?.display_name ||
-            "Staff Member",
-        role,
-    };
-
-    return {success: true, data: userProfile, error: null};
+    return getCurrentUserCached();
 }
 
 export async function getMatchingProfilesCount(userId: string): Promise<number> {
@@ -167,9 +132,9 @@ export async function createProfileByUser(
                     : [],
                 preferredMaritalStatuses:
                     Array.isArray(
-                        payload.preferredMaritalStatus,
+                        payload.preferredMaritalStatuses,
                     )
-                        ? payload.preferredMaritalStatus
+                        ? payload.preferredMaritalStatuses
                         : [],
                 preferredEducationLevels: Array.isArray(
                     payload.preferredEducationLevels,
@@ -228,9 +193,9 @@ export async function createProfileByUser(
                         : [],
                     preferredMaritalStatuses:
                         Array.isArray(
-                            payload.preferredMaritalStatus,
+                            payload.preferredMaritalStatuses,
                         )
-                            ? payload.preferredMaritalStatus
+                            ? payload.preferredMaritalStatuses
                             : [],
                     preferredEducationLevels: Array.isArray(
                         payload.preferredEducationLevels,
@@ -563,18 +528,30 @@ export async function getCurrentUserProfile() {
         const {success, data: currentUser} = await getCurrentUser();
 
         if (!success || !currentUser) {
-            return {success: false, error: "Unauthorized"};
+            return {success: false, data: null, error: "Unauthorized"};
         }
 
-        const profile = await db.query.profiles.findFirst({
-            where: eq(profiles.userId, currentUser.id),
-        });
+        const [row] = await db
+            .select()
+            .from(profiles)
+            .leftJoin(
+                partnerPreferences,
+                eq(profiles.userId, partnerPreferences.userId),
+            )
+            .where(eq(profiles.userId, currentUser.id))
+            .limit(1);
 
-        if (!profile) {
+        if (!row) {
             return {success: false, data: null, error: "Profile not found."};
         }
 
-        return {success: true, data: profile};
+        return {
+            success: true,
+            data: {
+                ...row.profiles,
+                partnerPreferences: row.partner_preferences ?? null,
+            },
+        };
     } catch (error) {
         console.error("[USER:CURRENT_PROFILE_FETCH_ERROR]:", error);
         return {
@@ -1173,7 +1150,12 @@ export async function createProfileByAdmin(
             userId: targetUserId,
             preferredMinAge: minAge ? Number(minAge) : 18,
             preferredMaxAge: maxAge ? Number(maxAge) : 50,
-            preferredMaritalStatus: payload.preferredMaritalStatus || "single",
+            preferredMaritalStatuses:
+                Array.isArray(
+                    payload.preferredMaritalStatuses,
+                )
+                    ? payload.preferredMaritalStatuses
+                    : [],
             preferredEducationLevels: Array.isArray(payload.preferredEducationLevels)
                 ? payload.preferredEducationLevels
                 : [],

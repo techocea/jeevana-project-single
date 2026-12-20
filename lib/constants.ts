@@ -404,18 +404,18 @@ export const getNavItems = (profileId?: string): MemberNavItem[]  => [
         href: "/my-dashboard/verify-account",
         iconName: "shield-check",
     },
-    {
-        id: 6,
-        label: "Membership & Billing",
-        href: "/my-dashboard/membership",
-        iconName: "credit-card",
-    },
-    {
-        id: 7,
-        label: "Settings",
-        href: "/my-dashboard/settings",
-        iconName: "settings",
-    },
+    // {
+    //     id: 6,
+    //     label: "Membership & Billing",
+    //     href: "/my-dashboard/membership",
+    //     iconName: "credit-card",
+    // },
+    // {
+    //     id: 7,
+    //     label: "Settings",
+    //     href: "/my-dashboard/settings",
+    //     iconName: "settings",
+    // },
 ];
 
 export const ADMIN_NAV_ITEMS: MemberNavItem[] = [
@@ -431,12 +431,12 @@ export const ADMIN_NAV_ITEMS: MemberNavItem[] = [
         href: "/control-panel/reviews",
         iconName: "file-search",
     },
-    {
-        id: 3,
-        label: "Profile Changes",
-        href: "/control-panel/changes",
-        iconName: "file-pen",
-    },
+    // {
+    //     id: 3,
+    //     label: "Profile Changes",
+    //     href: "/control-panel/changes",
+    //     iconName: "file-pen",
+    // },
     {
         id: 4,
         label: "NIC Verification Queue",
@@ -473,7 +473,6 @@ export const ONBOARDING_STEPS: StepConfig[] = [
 ];
 
 export const PERSONAL_DROPDOWNS = {
-    marital_statuses:["single","divorced","widowed"],
     education_levels: [
         "Less than High School",
         "High School Graduate / GED",
@@ -481,6 +480,7 @@ export const PERSONAL_DROPDOWNS = {
         "Bachelor's Degree",
         "Graduate / Professional Degree",
     ],
+    marital_statuses:["single","divorced","widowed"],
     employed_in: ["Government Sector", "Private Corporate", "Self-Employed / Business", "Academic / Research", "NGO / International Agency"],
     annual_income_ranges: [
         "Under LKR 600,000",

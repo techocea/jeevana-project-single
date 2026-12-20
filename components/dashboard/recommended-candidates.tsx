@@ -5,6 +5,7 @@ import TitleHeader from "./title-header";
 import {ArrowRight, ChevronRight, ShieldCheck, User} from "lucide-react";
 import {useRouter} from "next/navigation";
 import Image from "next/image";
+import Link from "next/link";
 
 export function RecommendedCandidates({proposals}: any) {
     const router = useRouter();
@@ -15,11 +16,12 @@ export function RecommendedCandidates({proposals}: any) {
                 <TitleHeader title={"Recommended Candidates"}
                              description={"Hand-picked profiles aligned with your partner preferences."}/>
                 <Button
-                    onClick={() => router.push('/best-proposals')}
                     variant={"link"}
                 >
-                    <span>View All ({proposals.length})</span>
-                    <ChevronRight className="w-3.5 h-3.5"/>
+                    <Link href={'/my-dashboard/best-proposals'} className="flex items-center gap-2">
+                        <span>View All ({proposals.length})</span>
+                        <ChevronRight className="w-3.5 h-3.5"/>
+                    </Link>
                 </Button>
             </div>
 
