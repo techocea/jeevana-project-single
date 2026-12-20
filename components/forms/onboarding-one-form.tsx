@@ -461,7 +461,7 @@ function OnboardingFormOneAdmin(_props: StepOneProps) {
     return (
         <section className="bg-white border border-slate-200 rounded-lg p-5 shadow-sm">
             <div className="flex items-center gap-2 mb-4 border-b border-slate-100 pb-2">
-                <User size={22} className="text-secondary"/>
+                <User size={22} className="text-primary"/>
                 <h4 className="text-black font-newsreader text-xl">Basic Details</h4>
             </div>
 

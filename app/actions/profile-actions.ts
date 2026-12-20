@@ -1102,41 +1102,38 @@ export async function createProfileByAdmin(
                 ? new Date(payload.dob)
                 : null;
 
-        const parsedAge = payload.age !== undefined && payload.age !== null && payload.age !== ""
-            ? parseInt(String(payload.age), 10)
-            : null;
-
         const profilePayload = {
             userId: targetUserId,
-            createdBy: payload.createdBy || null,
-            fullName: payload.fullName || null,
-            contact: payload.contact || null,
-            gender: payload.gender || null,
-            maritalStatus: payload.maritalStatus || null,
+            createdBy: payload.createdBy,
+            fullName: payload.fullName,
+            contact: payload.contact,
+            gender: payload.gender,
+            maritalStatus: payload.maritalStatus,
             dob: parsedDate,
-            age: parsedAge,
-            profilePic: payload.profilePic || null,
-            religion: payload.religion || null,
-            caste: payload.caste || null,
-            motherTongue: payload.motherTongue || null,
-            educationLevel: payload.educationLevel || null,
-            profession: payload.profession || null,
-            annualIncomeRange: payload.annualIncomeRange || null,
-            country: payload.country || null,
-            state: payload.state || null,
-            city: payload.city || null,
-            residencyStatus: payload.residencyStatus || null,
-            height: payload.height || null,
-            weight: payload.weight || null,
-            narrative: payload.narrative || null,
-            smoking: payload.smoking || null,
-            drinking: payload.drinking || null,
-            foodPreferences: payload.foodPreferences || null,
+            religion: payload.religion,
+            caste: payload.caste,
+            subCaste: payload.subCaste,
+            motherTongue: payload.motherTongue,
+            height: payload.height,
+            weight: payload.weight,
+            complexion: payload.complexion,
+            bodyType: payload.bodyType,
+            bloodGroup: payload.bloodGroup,
+            smoking: payload.smoking,
+            drinking: payload.drinking,
+            foodPreferences: payload.foodPreferences,
             isDifferentlyAbled:
                 payload.isDifferentlyAbled === true ||
                 payload.isDifferentlyAbled === "yes",
-            differentlyAbledDetails: payload.differentlyAbledDetails || null,
-            hobbies: Array.isArray(payload.hobbies) ? payload.hobbies : [],
+            differentlyAbledDetails: payload.differentlyAbledDetails,
+            educationLevel: payload.educationLevel,
+            educationDescription: payload.educationDescription,
+            profession: payload.profession,
+            employedIn: payload.employedIn,
+            annualIncomeRange: payload.annualIncomeRange,
+            profilePic: payload.profilePic,
+            narrative: payload.narrative,
+            photoVisible: payload.photoVisible,
             mailRoutingTarget: payload.mailRoutingTarget || "owner",
             secondaryEmail: payload.secondaryEmail || null,
             status: payload.status || "pending",
@@ -1150,13 +1147,27 @@ export async function createProfileByAdmin(
             userId: targetUserId,
             preferredMinAge: minAge ? Number(minAge) : 18,
             preferredMaxAge: maxAge ? Number(maxAge) : 50,
+            preferredMinHeight: payload.preferredMinHeight,
+            preferredMaxHeight: payload.preferredMaxHeight,
+            preferredReligions: Array.isArray(
+                payload.preferredReligions,
+            )
+                ? payload.preferredReligions
+                : [],
+            preferredCastes: Array.isArray(
+                payload.preferredCastes,
+            )
+                ? payload.preferredCastes
+                : [],
             preferredMaritalStatuses:
                 Array.isArray(
                     payload.preferredMaritalStatuses,
                 )
                     ? payload.preferredMaritalStatuses
                     : [],
-            preferredEducationLevels: Array.isArray(payload.preferredEducationLevels)
+            preferredEducationLevels: Array.isArray(
+                payload.preferredEducationLevels,
+            )
                 ? payload.preferredEducationLevels
                 : [],
             preferredProfessions: Array.isArray(payload.preferredProfessions)

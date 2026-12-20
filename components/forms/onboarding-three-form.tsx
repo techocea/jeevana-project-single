@@ -287,7 +287,7 @@ function OnboardingFormThreeAdmin(_props: StepThreeProps) {
     return (
         <section className="bg-white border border-slate-200 rounded-lg p-5 shadow-sm">
             <div className="flex items-center gap-2 mb-4 border-b border-slate-100 pb-2">
-                <Briefcase size={26} className="text-secondary"/>
+                <Briefcase size={26} className="text-primary"/>
                 <h4 className="text-black font-newsreader text-xl">Career & Profession</h4>
             </div>
             <OnboardingFormThreeFields register={register} control={control} errors={errors}/>
