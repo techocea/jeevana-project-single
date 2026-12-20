@@ -34,7 +34,6 @@ export default async function MyDashboardLayout({
     const role: AppRole = currentUser.role;
     const navItems = getNavItems(userProfile.id);
 
-
     return (
         <div className="min-h-screen bg-background flex flex-col">
             <Toaster
@@ -44,7 +43,10 @@ export default async function MyDashboardLayout({
             <SiteHeader role={role} items={navItems} currentUser={currentUser}/>
             <div
                 className="max-w-7xl mx-auto px-4 sm:px-6 py-6 w-full flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                <UserSidebar items={navItems}/>
+                <div
+                    className="lg:col-span-3 lg:sticky lg:top-6 lg:self-start lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
+                    <UserSidebar items={navItems}/>
+                </div>
                 <main suppressHydrationWarning className="lg:col-span-9 space-y-6">
                     {children}
                 </main>

@@ -10,10 +10,8 @@ import {
     CardDescription,
     CardFooter,
 } from "@/components/ui/card";
-import Image from "next/image";
 import {Button} from "@/components/ui/button";
 import {CircleCheck, CircleX, Loader2} from "lucide-react";
-import { PRICING_FEATURES} from "@/lib/constants";
 import toast from "react-hot-toast";
 import {PRICING_PACKAGES} from "@/lib/pricing-packages";
 

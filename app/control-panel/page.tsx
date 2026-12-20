@@ -23,11 +23,11 @@ export default async function ControlPanelDashboard() {
 
     const userName = currentUser?.fullName;
 
-    const [ageDemographics, provinceDemographics] = await Promise.all([
+    const [ageDemographics, provinceDemographics, salesSeries] = await Promise.all([
         getAgeDemographics(),
         getProvinceDemographics(),
+        getSettledRevenueMonthly(),
     ])
-
 
     return (
         <div className="flex flex-1 flex-col">
@@ -67,9 +67,9 @@ export default async function ControlPanelDashboard() {
 
                     <Separator/>
                     <SectionCards role={role ?? "admin"}/>
-                    <SalesBarChart data={demoSalesData}
+                    <SalesBarChart data={salesSeries}
                                    isConnected={true}
-                                   periodLabel="Demo data · Jun–Nov 2026"
+                                   periodLabel="Confirmed payments · Live"
                     />
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <AgeDemographicsChart data={ageDemographics}/>
