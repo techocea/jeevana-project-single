@@ -78,10 +78,11 @@ function UserSidebar({items}: SidebarProps) {
             <nav className="space-y-2 w-full flex flex-col">
                 {items.map((item) => {
                     const Icon = ICONS[item.iconName];
-                    const isActive =
-                        item.href === "/my-dashboard"
-                            ? pathname === item.href
-                            : pathname === item.href || pathname.startsWith(`${item.href}/`);
+                    const isRootRoute =
+                        item.href === "/my-dashboard" || item.href === "/control-panel";
+                    const isActive = isRootRoute
+                        ? pathname === item.href
+                        : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
                     return (
                         <Button

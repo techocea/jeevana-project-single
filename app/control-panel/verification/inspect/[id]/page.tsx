@@ -89,10 +89,6 @@ export default async function InspectDocumentPage({params}: PageProps) {
                         <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
                             <Field label="Profile ID" value={profile.profileID}/>
                             <Field label="Full name" value={profile.fullName}/>
-                            <Field label="Date of birth" value={dob}/>
-                            <Field label="Gender" value={profile.gender}/>
-                            <Field label="City" value={profile.city}/>
-                            <Field label="Country" value={profile.country}/>
                             <Field label="Email" value={profile.email}/>
                             <Field label="Submitted" value={submitted}/>
                             <Field label="NIC number submitted" value={verification.idNumber}/>
