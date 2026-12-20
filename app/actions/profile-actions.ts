@@ -909,7 +909,7 @@ export async function approveProfile(verificationId: string, profileId: string) 
             })
             .where(eq(profiles.id, profileId));
 
-        revalidatePath(`/control-panel/approval-queues/${profileId}`);
+        revalidatePath(`/control-panel/reviews`);
         return {success: true, message: "Profile successfully verified!"};
     } catch (error) {
         console.error("[PROFILE_APPROVAL_ERROR]:", error);
@@ -1139,7 +1139,7 @@ export async function createProfileByAdmin(
             hobbies: Array.isArray(payload.hobbies) ? payload.hobbies : [],
             mailRoutingTarget: payload.mailRoutingTarget || "owner",
             secondaryEmail: payload.secondaryEmail || null,
-            status: payload.status || "approved",
+            status: payload.status || "pending",
             updatedAt: new Date(),
         };
 
@@ -1215,8 +1215,7 @@ export async function createProfileByAdmin(
 
         await calculateUserMatchesAction(targetUserId);
 
-        revalidatePath("/control-panel");
-        revalidatePath("/control-panel/approval-queues");
+        revalidatePath("/control-panel/reviews");
 
         return {
             success: true,

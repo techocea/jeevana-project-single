@@ -1,171 +1,130 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Check, Loader2, Search } from "lucide-react";
-import { useFormContext } from "react-hook-form";
-import { Label } from "@/components/ui/label";
-import {
-  Combobox,
-  ComboboxContent,
-  ComboboxEmpty,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxList,
-} from "@/components/ui/combobox";
-import { getUsersByEmail } from "@/app/actions/profile-actions";
+import {useState} from "react";
+import {useFormContext} from "react-hook-form";
+import {Loader2, Search, UserPlus} from "lucide-react";
+import toast from "react-hot-toast";
+import {Button} from "@/components/ui/button";
+import {Input} from "@/components/ui/input";
+import {Label} from "@/components/ui/label";
+import {InitialProfileData} from "@/types";
+import {findOrCreateMember} from "@/app/actions/users-actions";
 
-// 1. Unified Interface
-interface UserQueryResult {
-  id: string;
-  email: string;
-  fullName?: string;
+interface UserProfileSearchProps {
+  onSelectUser: (name: string) => void;
 }
 
-// 2. Inline Debounce Hook
-function useDebounce<T>(value: T, delay: number = 300): T {
-  const [debouncedValue, setDebouncedValue] = useState<T>(value);
-  useEffect(() => {
-    const handler = setTimeout(() => setDebouncedValue(value), delay);
-    return () => clearTimeout(handler);
-  }, [value, delay]);
-  return debouncedValue;
-}
+const UserProfileSearch = ({onSelectUser}: UserProfileSearchProps) => {
+  const {setValue} = useFormContext<InitialProfileData>();
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [needsName, setNeedsName] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
 
-const MatrimonialUserSearch = ({
-  onSelectUser,
-}: {
-  onSelectUser: (email: string) => void;
-}) => {
-  const {
-    setValue,
-    formState: { errors },
-  } = useFormContext();
+  const handleLookup = async () => {
+    setIsLoading(true);
+    setMessage(null);
 
-  const [searchTerm, setSearchTerm] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [searchResults, setSearchResults] = useState<UserQueryResult[]>([]);
-  const [selectedValue, setSelectedValue] = useState<string>("");
+    try {
+      const result = await findOrCreateMember({email, phone, fullName});
 
-  const debouncedSearchTerm = useDebounce(searchTerm, 350);
-
-  useEffect(() => {
-    const fetchRegisteredUsers = async () => {
-      if (debouncedSearchTerm.trim().length < 2) {
-        setSearchResults([]);
+      if (!result.success) {
+        if ("needsName" in result && result.needsName) setNeedsName(true);
+        setMessage(result.error);
         return;
       }
 
-      setLoading(true);
-      try {
-        const result = await getUsersByEmail(debouncedSearchTerm);
-        if (result?.data) {
-          setSearchResults(result.data);
-        }
-      } catch (err) {
-        console.error("Error searching profiles:", err);
-      } finally {
-        setLoading(false);
+      if (result.existingProfileId) {
+        setMessage("This member already has a profile. Open it from the profiles list to edit it.");
+        return;
       }
-    };
 
-    fetchRegisteredUsers();
-  }, [debouncedSearchTerm]);
+      setValue("userId", result.userId, {shouldDirty: true});
+      onSelectUser(result.fullName || email || phone);
+      toast.success(result.created ? "New member created." : "Existing member linked.");
+    } catch (error) {
+      console.error("[MEMBER_LOOKUP_ERROR]:", error);
+      setMessage("Something went wrong. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    if (!isLoading && (email.trim() || phone.trim())) handleLookup();
+  };
 
   return (
-    <section className="bg-white border border-muted-foreground/30 rounded-lg p-5 shadow-sm">
-      <div className="space-y-2 relative">
+      <div className="bg-white border border-slate-200 rounded-lg p-5 space-y-4 shadow-sm">
         <div>
-          <Label className="text-slate-900 font-semibold text-sm">
-            Select Registered Account
-          </Label>
+          <h4 className="text-base font-semibold text-slate-900">Find or create the member</h4>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Enter the caller's email, phone number, or both. If they aren't registered yet, you can create
+            them here.
+          </p>
         </div>
 
-        <div className="w-full relative">
-          <Combobox
-            items={searchResults}
-            value={selectedValue}
-            onValueChange={(selectedEmail) => {
-              if (!selectedEmail) return;
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="member-email" className="text-sm font-medium">Email</Label>
+            <Input
+                id="member-email"
+                type="email"
+                placeholder="member@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                onKeyDown={handleKeyDown}
+            />
+          </div>
 
-              const matchedUser = searchResults.find(u => u.email === selectedEmail);
-              if (matchedUser) {
-                setSelectedValue(matchedUser.email);
-                // Dynamically sync React Hook Form value block
-                setValue("userId", matchedUser.id, { shouldValidate: true });
-                onSelectUser(matchedUser.email);
-              }
-            }}
-          >
-            <div className="relative flex items-center">
-              <div className="absolute left-3 flex items-center pointer-events-none text-slate-400 z-10">
-                {loading ? (
-                  <Loader2 size={16} className="animate-spin text-pink-600" />
-                ) : (
-                  <Search size={16} />
-                )}
-              </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="member-phone" className="text-sm font-medium">Mobile number</Label>
+            <Input
+                id="member-phone"
+                type="tel"
+                placeholder="0771234567"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                onKeyDown={handleKeyDown}
+            />
+          </div>
+        </div>
 
-              <ComboboxInput
-                placeholder="Search system users by login email..."
-                className="pl-6 w-full"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+        {needsName && (
+            <div className="space-y-1.5 animate-in fade-in duration-200">
+              <Label htmlFor="member-name" className="text-sm font-medium">Full name (new member)</Label>
+              <Input
+                  id="member-name"
+                  placeholder="Member's full name"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  onKeyDown={handleKeyDown}
               />
             </div>
-
-            {searchTerm.trim().length >= 2 && (
-              <ComboboxContent className="w-full absolute z-20 mt-1.5 bg-white border border-slate-200 rounded-md shadow-lg overflow-hidden">
-                {loading && searchResults.length === 0 ? (
-                  <div className="p-4 text-xs text-slate-400 text-center flex items-center justify-center gap-2">
-                    <Loader2 className="h-3 w-3 animate-spin text-pink-600" />
-                    Querying database records...
-                  </div>
-                ) : (
-                  <>
-                    <ComboboxEmpty className="p-4 text-xs text-slate-400 text-center">
-                      No registered emails match these parameters
-                    </ComboboxEmpty>
-
-                    <ComboboxList className="max-h-48 overflow-y-auto divide-y divide-slate-50">
-                      {(user: UserQueryResult) => (
-                        <ComboboxItem
-                          key={user.id}
-                          value={user.email}
-                          className="flex items-center justify-between py-2 px-3 data-[selected=true]:bg-slate-50 cursor-pointer group aria-selected:bg-slate-50"
-                        >
-                          <div className="flex flex-col min-w-0">
-                            <p className="font-medium text-slate-700 group-hover:text-pink-600 transition-colors truncate">
-                              {user.email}
-                            </p>
-                            <span className="text-[10px] font-mono text-slate-400">
-                              UID: {user.id}
-                            </span>
-                          </div>
-                          <Check
-                            size={14}
-                            className={`text-pink-600 transition-opacity ${selectedValue === user.email
-                              ? "opacity-100"
-                              : "opacity-0 group-hover:opacity-100 group-aria-selected:opacity-100"
-                              }`}
-                          />
-                        </ComboboxItem>
-                      )}
-                    </ComboboxList>
-                  </>
-                )}
-              </ComboboxContent>
-            )}
-          </Combobox>
-        </div>
-
-        {errors.userId && (
-          <p className="text-xs text-red-500 mt-1">
-            {errors.userId.message as string}
-          </p>
         )}
+
+        {message && <p className="text-sm text-amber-700">{message}</p>}
+
+        <Button
+            type="button"
+            onClick={handleLookup}
+            disabled={isLoading || (!email.trim() && !phone.trim())}
+        >
+          {isLoading ? (
+              <Loader2 className="h-4 w-4 animate-spin"/>
+          ) : needsName ? (
+              <UserPlus size={16}/>
+          ) : (
+              <Search size={16}/>
+          )}
+          {needsName ? "Create member & continue" : "Find member"}
+        </Button>
       </div>
-    </section>
   );
 };
 
-export default MatrimonialUserSearch;
+export default UserProfileSearch;

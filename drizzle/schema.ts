@@ -75,7 +75,8 @@ export const subscriptionStatusEnum = pgEnum("subscription_status", ["inactive",
 export const users = pgTable("users", {
     id: uuid("id").primaryKey().defaultRandom(),
     fullName: text("full_name"),
-    email: varchar("email", {length: 255}).notNull().unique(),
+    email: varchar("email", {length: 255}).unique(),
+    phone: varchar("phone", {length: 16}).unique(),
     role: roleEnum("app_role").default("user").notNull(),
 
     onboardingStatus: onboardingEnum("onboarding_status").default("INCOMPLETED"),
