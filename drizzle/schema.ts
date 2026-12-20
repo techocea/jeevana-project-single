@@ -89,6 +89,17 @@ export const users = pgTable("users", {
     createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const phoneOtps = pgTable("phone_otps", {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+        .notNull()
+        .references(() => users.id, { onDelete: "cascade" }),
+    phone: varchar("phone", { length: 16 }).notNull(),
+    codeHash: text("code_hash").notNull(),
+    expiresAt: timestamp("expires_at").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const orders = pgTable("orders", {
     id: uuid("id").primaryKey().defaultRandom(),
     userId: uuid("user_id").references(() => users.id, {onDelete: "cascade"}).notNull(),
@@ -126,25 +137,6 @@ export const subscriptions = pgTable(
     }),
 );
 
-export const favorites = pgTable(
-    "favorites",
-    {
-        id: uuid("id").primaryKey().defaultRandom(),
-        favoritedByProfileId: uuid("favorited_by_profile_id")
-            .notNull()
-            .references(() => profiles.id, {onDelete: "cascade"}),
-        targetProfileId: uuid("target_profile_id")
-            .notNull()
-            .references(() => profiles.id, {onDelete: "cascade"}),
-        createdAt: timestamp("created_at").defaultNow().notNull(),
-    },
-    (table) => [
-        uniqueIndex("unique_favorite_pair_idx").on(
-            table.favoritedByProfileId,
-            table.targetProfileId,
-        ),
-    ],
-);
 
 export const invitations = pgTable(
     "invitations",

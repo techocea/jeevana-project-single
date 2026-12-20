@@ -12,68 +12,105 @@ import {
     type ForgotPasswordValues,
 } from "@/lib/validation";
 import {db} from "@/lib/db";
-import {eq} from "drizzle-orm";
-import {users} from "@/drizzle/schema";
+import { and, desc, eq, gt} from "drizzle-orm";
+import {phoneOtps, users} from "@/drizzle/schema";
 import {createClient} from "@/utils/supabase";
 import {getSupabaseAdmin} from "@/utils/supabase-admin";
 import {redirect} from "next/navigation";
 import {AppRole} from "@/types";
+import crypto from "crypto";
+import {normalizeSlPhone} from "@/helpers/normalize-phone";
 
-export async function sendPhoneOtp(formData: FormData) {
-    const supabase = await createClient();
-    const phoneNumber = formData.get("phoneNumber") as string;
-
-    if (!phoneNumber) {
-        return {success: false, error: "Phone number is required"};
-    }
-
-    // Ensure phoneNumber includes country code (e.g., +94771234567)
-    const {error} = await supabase.auth.signInWithOtp({
-        phone: phoneNumber,
-    });
-
-    if (error) {
-        return {success: false, error: error.message};
-    }
-
-    return {success: true};
+function hashOtp(code: string) {
+    return crypto.createHash("sha256").update(code).digest("hex");
 }
 
-export async function verifyPhoneOtp(phoneNumber: string, token: string) {
-    const supabase = await createClient();
+async function sendSmsViaNotifyLk(to: string, message: string) {
+    const userId = process.env.NOTIFY_LK_USER_ID;
+    const apiKey = process.env.NOTIFY_LK_API_KEY;
+    const senderId = process.env.NOTIFY_LK_SENDER_ID || "NotifyDEMO";
 
-    if (!phoneNumber || !token) {
-        return {success: false, error: "Missing required fields"};
+    if (!userId || !apiKey) {
+        return { error: "SMS gateway is not configured." };
     }
 
-    const {data: authData, error: authError} = await supabase.auth.verifyOtp({
-        phone: phoneNumber,
-        token: token,
-        type: "sms", // Use 'sms' for standard phone registration/login
+    const params = new URLSearchParams({
+        user_id: userId,
+        api_key: apiKey,
+        sender_id: senderId,
+        to,
+        message,
     });
 
-    if (authError || !authData.user) {
-        return {error: authError?.message || "Registration failed."};
+    const res = await fetch(`https://app.notify.lk/api/v1/send?${params.toString()}`, {
+        method: "GET",
+    });
+
+    const json = await res.json();
+    if (!res.ok || json.status !== "success") {
+        console.error("[NOTIFY_LK_ERROR]:", json);
+        return { error: "Failed to send OTP SMS." };
     }
 
-    try {
-        await db.insert(users).values({
-            id: authData.user.id,
-            fullName: "",
-            email: "",
-            onboardingStatus: "INCOMPLETED",
-            onboardingStep: "START",
-        });
-    } catch (error: any) {
-        console.error("[DRIZZLE_REGISTRATION_MIRROR_FAILURE]:", error);
+    return { success: true };
+}
 
-        return {
-            error:
-                "Account initialization failed. If this persists, your email might already be registered.",
-        };
+export async function sendPhoneOtp(userId: string, rawPhone: string) {
+    const phone = normalizeSlPhone(rawPhone);
+    if (!phone) {
+        return { error: "Invalid Sri Lankan phone number." };
     }
 
-    return {success: true, user: authData.user};
+    const code = crypto.randomInt(100000, 999999).toString();
+    const expiresAt = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes
+
+    await db.insert(phoneOtps).values({
+        userId,
+        phone,
+        codeHash: hashOtp(code),
+        expiresAt,
+    });
+
+    const sms = await sendSmsViaNotifyLk(
+        phone,
+        `Your Jeevana verification code is ${code}. It expires in 5 minutes.`
+    );
+
+    if (sms.error) return sms;
+    return { success: true };
+}
+
+export async function verifyPhoneOtp(userId: string, code: string) {
+    const cleanCode = code.trim();
+    if (!/^\d{6}$/.test(cleanCode)) {
+        return { error: "Enter the 6-digit OTP code." };
+    }
+
+    const [record] = await db
+        .select()
+        .from(phoneOtps)
+        .where(
+            and(
+                eq(phoneOtps.userId, userId),
+                eq(phoneOtps.codeHash, hashOtp(cleanCode)),
+                gt(phoneOtps.expiresAt, new Date())
+            )
+        )
+        .orderBy(desc(phoneOtps.createdAt))
+        .limit(1);
+
+    if (!record) {
+        return { error: "Invalid or expired OTP code." };
+    }
+
+    await db
+        .update(users)
+        .set({ phoneVerified: true })
+        .where(eq(users.id, userId));
+
+    await db.delete(phoneOtps).where(eq(phoneOtps.userId, userId));
+
+    return { success: true };
 }
 
 export async function loginAdmin(data: AuthLoginValues) {
@@ -124,6 +161,11 @@ export async function registerUser(data: AuthRegisterValues) {
     const email = parsed.data.email.trim().toLowerCase();
     const fullName = parsed.data.fullName.trim();
     const password = parsed.data.password;
+    const phone = normalizeSlPhone(parsed.data.phone);
+
+    if (!phone) {
+        return { error: "Invalid Sri Lankan phone number." };
+    }
 
     const supabase = await createClient();
 
@@ -141,21 +183,25 @@ export async function registerUser(data: AuthRegisterValues) {
             id: authData.user.id,
             fullName,
             email,
+            phone,
+            phoneVerified: false,
             onboardingStatus: "INCOMPLETED",
             onboardingStep: "START",
         });
     } catch (error: any) {
         console.error("[DRIZZLE_REGISTRATION_MIRROR_FAILURE]:", error);
-
         return {
             error:
                 "Account initialization failed. If this persists, your email might already be registered.",
         };
     }
+
+    await sendPhoneOtp(authData.user.id, phone);
+
     return {
         success: true,
-        // Pass this boolean flag back so your client UI knows if it needs to say
-        // "Check your email!" or if it can auto-login/redirect.
+        userId: authData.user.id,
+        phone,
         emailVerificationRequired: authData.session === null,
     };
 }

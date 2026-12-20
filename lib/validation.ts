@@ -1,4 +1,5 @@
 import {z} from "zod";
+import {normalizeSlPhone} from "@/helpers/normalize-phone";
 
 export const stepOneSchema = z.object({
     createdBy: z.enum(["self", "parent", "guardian", "sibling", "friend"]),
@@ -111,6 +112,12 @@ export const createUserByAdminSchema = z.object({
 export const authRegisterSchema = z.object({
     fullName: z.string().min(2, {message: "Full name is required"}),
     email: z.email({message: "Enter a valid email address"}),
+    phone: z
+        .string()
+        .min(9, "Mobile number is required")
+        .refine((val) => normalizeSlPhone(val) !== null, {
+            message: "Enter a valid Sri Lankan mobile number (e.g. 071XXXXXXX or +9471XXXXXXX)",
+        }),
     password: z
         .string()
         .min(8, {message: "Password must be at least 8 characters"}),
