@@ -1,10 +1,8 @@
-import Image from "next/image";
-import {Badge} from "@/components/ui/badge";
+
 import {
     getUserProfile,
 } from "@/app/actions/profile-actions";
-import {Label} from "@/components/ui/label";
-import {getProfileStatusBadge} from "@/helpers/get-status-badge";
+
 import Breadcrumbs from "@/components/dashboard/breadcrumbs";
 import {
     Card,
@@ -12,16 +10,13 @@ import {
     CardTitle,
     CardDescription,
     CardContent,
-    CardFooter,
 } from "@/components/ui/card"
-import {createClient} from "@/utils/supabase";
 import TitleHeader from "@/components/dashboard/title-header";
 import {Separator} from "@/components/ui/separator";
 import {
     MapPin,
     Briefcase,
     GraduationCap,
-    Users,
     Heart,
     Lock, AlertCircle,
 } from "lucide-react";

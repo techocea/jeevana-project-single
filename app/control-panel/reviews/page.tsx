@@ -42,7 +42,7 @@ const ApprovalReviewsPage = async ({searchParams}: PageProps) => {
         .where(filters.length > 0 ? and(...filters) : undefined)
         .orderBy(desc(profiles.createdAt));
 
-    console.log("data:", data);
+    // console.log("data:", data);
 
     const sanitizedData: AdvertisementTable[] = (data ?? []).map((row) => ({
         id: row.id,

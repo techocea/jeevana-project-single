@@ -3,6 +3,8 @@ import VerificationProcess from "@/components/dashboard/verification-process";
 import TitleHeader from "@/components/dashboard/title-header";
 import {Separator} from "@/components/ui/separator";
 import {getCurrentUser} from "@/lib/get-current-user";
+import {redirect} from "next/navigation";
+import {getMyNicVerification} from "@/helpers/get-nic-verification";
 
 interface PageProps {
     searchParams: Promise<{ mode?: string }>;
@@ -15,9 +17,12 @@ const VerifyAccountPage = async ({searchParams}: PageProps) => {
             ? "phone"
             : params.mode === "nic"
                 ? "nic" : undefined;
+
     const {data} = await getCurrentUser();
 
-    if(!data) return null;
+    if (!data) redirect("/auth");
+
+    const nic = await getMyNicVerification(data.id);
 
     return (
         <div className="flex flex-1 flex-col">
@@ -33,10 +38,10 @@ const VerifyAccountPage = async ({searchParams}: PageProps) => {
 
                     <Separator/>
 
-                    {!mode ? (
-                        <VerificationCardsGrid phoneVerified={data.phoneVerified} nicStatus={"not_submitted"}/>
-                    ) : (
+                    {mode && !(mode === "nic" && nic.status === "verified") ? (
                         <VerificationProcess mode={mode}/>
+                    ) : (
+                        <VerificationCardsGrid phoneVerified={data.phoneVerified} nicStatus={nic.status}/>
                     )}
                 </div>
             </div>

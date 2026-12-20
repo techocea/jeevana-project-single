@@ -106,7 +106,7 @@ export const columns: ColumnDef<VerificationTable>[] = [
                 <div className="flex items-center gap-1 justify-end">
                     <Button variant={"outline"} asChild>
                         <Link
-                            href={`/control-panel/verification/${profile.id}/inspect`}
+                            href={`/control-panel/verification/inspect/${profile.id}`}
                         >
                             <Eye size={16}/> <span>Inspect Documents</span>
                         </Link>

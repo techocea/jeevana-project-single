@@ -107,6 +107,8 @@ export async function loginAdmin(data: AuthLoginValues) {
         await supabase.auth.signOut();
         return {success: false, error: "Access denied. Administrative privileges required."};
     }
+
+    return {success: true};
 }
 
 export async function registerUser(data: AuthRegisterValues) {

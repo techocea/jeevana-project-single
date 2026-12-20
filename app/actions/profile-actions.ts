@@ -7,7 +7,7 @@ import {
 } from "@/drizzle/schema";
 import {createClient} from "@/utils/supabase";
 import {and, eq, gte, lte, desc, ilike, ne, sql, count} from "drizzle-orm";
-import {AppRole, SearchFilters} from "@/types";
+import { SearchFilters} from "@/types";
 import {revalidatePath} from "next/cache";
 import {calculateUserMatchesAction} from "@/app/actions/matchmaking-action";
 import {getCurrentUser as getCurrentUserCached} from "@/lib/get-current-user";

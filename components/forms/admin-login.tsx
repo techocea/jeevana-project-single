@@ -10,8 +10,7 @@ import {useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {useRouter} from "next/navigation";
 import {Eye, Lock, EyeClosed, AlertCircle, RefreshCw} from "lucide-react";
-import {createClient} from "@/utils/supabase";
-import {createSupabaseBrowserClient} from "@/utils/supabase-client";
+
 
 const AdminLoginForm = () => {
     const router = useRouter();
@@ -37,26 +36,21 @@ const AdminLoginForm = () => {
     const onSubmit = async (data: AuthLoginValues) => {
         setServerError(null);
 
-        const supabase = createSupabaseBrowserClient();
-        const {data: authData, error} = await supabase.auth.signInWithPassword({
-            email: data.email.trim().toLowerCase(),
-            password: data.password,
-        });
+        try {
+            const result = await loginAdmin(data);
+            if (result?.error) {
+                setServerError(result.error);
+                return;
+            }
 
-        if (error || !authData.user) {
-            setServerError("Invalid admin email or password.");
-            return;
+            if (result?.success) {
+                router.push("/control-panel");
+                router.refresh();
+            }
+        } catch (error) {
+            console.error("Auth submission error:", error);
+            setServerError("Unable to login. Please try again.");
         }
-
-        const role = authData.user.app_metadata?.role;
-
-        if (role !== "admin" && role !== "staff") {
-            await supabase.auth.signOut();
-            setServerError("Access denied. Administrative privileges required.");
-            return;
-        }
-
-        window.location.assign("/control-panel");
     };
 
     return (
