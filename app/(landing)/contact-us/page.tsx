@@ -1,12 +1,11 @@
 import type {Metadata} from "next";
 import Link from "next/link";
 import {Phone, ShieldCheck} from "lucide-react";
-import {Accordion, AccordionContent, AccordionItem, AccordionTrigger} from "@/components/ui/accordion";
 import {Button} from "@/components/ui/button";
 import {PageHero} from "@/components/landing/page-hero";
 import ContactForm from "@/components/forms/contact-form";
 import {SITE_CONFIG} from "@/lib/landing/site-config";
-import {FAQS} from "@/lib/constants";
+import {FAQ} from "@/components/landing/FAQ";
 
 export const metadata: Metadata = {
   title: "Contact | Jeevana Matrimony",
@@ -93,25 +92,7 @@ const ContactPage = () => {
           </section>
 
           <section className="py-10 px-6 lg:py-16 bg-white border-t border-[#E8E2D7]">
-            <div className="max-w-3xl mx-auto space-y-6">
-              <div className="space-y-1.5 text-center">
-                <span className="text-primary text-sm font-bold capitalize">frequently asked questions</span>
-                <h2 className="font-editorial text-2xl sm:text-3xl font-medium text-black">
-                  Common questions on privacy, verification and support.
-                </h2>
-              </div>
-
-              <Accordion type="single" collapsible>
-                {FAQS.map((item, index) => (
-                    <AccordionItem key={item.question} value={`faq-${index}`}>
-                      <AccordionTrigger>{item.question}</AccordionTrigger>
-                      <AccordionContent className="px-4 h-auto">
-                        <p className="text-sm">{item.answer}</p>
-                      </AccordionContent>
-                    </AccordionItem>
-                ))}
-              </Accordion>
-            </div>
+          <FAQ/>
           </section>
         </main>
       </>

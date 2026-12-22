@@ -38,7 +38,7 @@ export const CommunityDirectory = async ({params}: {params: DirectoryParams}) =>
         <section id="community-directory" className={`${SECTION_CLASS} scroll-mt-20`}>
             <div className="max-w-7xl mx-auto space-y-6">
                 <div className="space-y-1.5 max-w-2xl pb-5 border-b border-[#E8E2D7]">
-                    <span className="text-primary text-xs font-bold capitalize">{community.label} · guest directory</span>
+                    <span className="text-primary text-xs font-bold uppercase tracking-wider">{community.label} · guest directory</span>
                     <h2 className="font-editorial text-2xl sm:text-3xl font-medium text-black">
                         {community.directoryHeading}
                     </h2>

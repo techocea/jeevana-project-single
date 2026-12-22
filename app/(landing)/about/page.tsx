@@ -66,7 +66,7 @@ export default function AboutPage() {
           <section className={`${SECTION_CLASS} bg-background`}>
             <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
               <div className="lg:col-span-5 space-y-4">
-                <span className="text-sm pb-4 text-primary font-bold capitalize">our purpose</span>
+                <span className="text-sm pb-4 text-primary font-bold uppercase tracking-wider">our purpose</span>
                 <h2 className="font-editorial text-2xl sm:text-3xl font-medium text-black [text-wrap:balance]">
                   Respecting tradition across every Sri Lankan household.
                 </h2>
@@ -115,7 +115,7 @@ export default function AboutPage() {
           <section className={`${SECTION_CLASS} bg-white border-y border-[#E8E2D7]`}>
             <div className="max-w-5xl mx-auto space-y-8">
               <div className="max-w-2xl space-y-2">
-                <span className="text-sm pb-4 text-primary font-bold capitalize">how we build trust</span>
+                <span className="text-sm pb-4 text-primary font-bold uppercase tracking-wider">how we build trust</span>
                 <h2 className="font-editorial text-2xl sm:text-3xl font-medium text-black [text-wrap:balance]">
                   How every profile earns its place.
                 </h2>

@@ -8,7 +8,7 @@ const CTA = () => {
         <div
             className="max-w-5xl mx-auto px-6 py-10 lg:py-20 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="max-w-2xl space-y-3">
-            <span className="text-sm pb-4 text-primary font-bold capitalize">ready to connect with verified families</span>
+            <span className="text-sm pb-4 text-primary font-bold uppercase tracking-wider">ready to connect with verified families</span>
             <h2 id="landing-cta-heading" className="font-editorial text-2xl sm:text-3xl font-medium text-black">
               Create your matrimonial advertisement, or sign in to view permitted portraits.
             </h2>

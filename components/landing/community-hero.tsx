@@ -58,7 +58,7 @@ export const CommunityHero = ({activeId, counts}: CommunityHeroProps) => {
             </div>
 
             <div className="relative z-20 max-w-7xl w-full mx-auto mt-8 mb-4 pt-8 border-t border-white/15">
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-1.5 mb-3.5">
         <span className="text-xs font-medium text-[#D8D0C2]">
             Select a community to dynamically update this page and explore verified profiles
         </span>
@@ -70,14 +70,17 @@ export const CommunityHero = ({activeId, counts}: CommunityHeroProps) => {
                 </div>
 
                 <nav aria-label="Browse by community">
-                    <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                    <ul className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:pb-0 sm:overflow-visible sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-3.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                         {COMMUNITY_ORDER.map((id) => {
                             const community = COMMUNITIES[id];
                             const isActive = id === activeId;
                             const count = counts?.[id];
 
                             return (
-                                <li key={id}>
+                                <li
+                                    key={id}
+                                    className="w-[78%] shrink-0 snap-start sm:w-auto sm:shrink"
+                                >
                                     <Link
                                         href={buildDirectoryHref({community: id})}
                                         scroll={false}
@@ -121,11 +124,11 @@ export const CommunityHero = ({activeId, counts}: CommunityHeroProps) => {
                                                     : "border-white/10 text-[#D8D0C2]"
                                             }`}
                                         >
-                                <span>
-                                    {count !== undefined
-                                        ? `${count} verified ${count === 1 ? "profile" : "profiles"}`
-                                        : ""}
-                                </span>
+                            <span>
+                                {count !== undefined
+                                    ? `${count} verified ${count === 1 ? "profile" : "profiles"}`
+                                    : ""}
+                            </span>
                                             <span>{isActive ? "Viewing" : "Explore"}</span>
                                         </div>
                                     </Link>
@@ -134,6 +137,7 @@ export const CommunityHero = ({activeId, counts}: CommunityHeroProps) => {
                         })}
                     </ul>
                 </nav>
+
             </div>
 
             <div className="relative z-20 flex flex-col items-center justify-center mt-auto">
