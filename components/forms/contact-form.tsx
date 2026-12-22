@@ -1,21 +1,17 @@
 "use client";
-import React, { useState } from "react";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Controller, useForm } from "react-hook-form";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
+
+import {FormEvent, useState} from "react";
+import Link from "next/link";
+import {AlertCircle, CheckCircle2, Loader2, Send} from "lucide-react";
+import {Button} from "@/components/ui/button";
+import {Input} from "@/components/ui/input";
+import {Label} from "@/components/ui/label";
+import {Textarea} from "@/components/ui/textarea";
+import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select";
 import { createContactInquiry } from "@/app/actions/contact-actions";
 import { contactFormSchema, ContactFormValues } from "@/lib/validation";
+import {useForm} from "react-hook-form";
+import {zodResolver} from "@hookform/resolvers/zod";
 
 const ContactForm = () => {
   const {
@@ -29,7 +25,7 @@ const ContactForm = () => {
     defaultValues: {
       fullName: "",
       email: "",
-      interest: undefined,
+      memberProfileId: "",
       message: "",
     },
   });
@@ -64,135 +60,100 @@ const ContactForm = () => {
   };
 
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      className="mx-auto w-full max-w-2xl rounded-3xl border border-slate-200 bg-white px-6 p-8 shadow-md"
-    >
-      <div className="space-y-6">
-        <h3 className="text-3xl font-regular text-black text-center pb-4">Send an Inquiry</h3>
-        <div className="-mt-4">
-          {serverError ? (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-              {serverError}
-            </div>
-          ) : null}
-          {successMessage ? (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-              {successMessage}
-            </div>
-          ) : null}
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+        <div className="space-y-1 pb-3 border-b border-[#F2ECE3]">
+          <h2 className="font-editorial text-2xl font-medium text-black">Send an enquiry</h2>
+          <p className="text-xs text-[#635A50]">
+            Choose a topic so your message reaches the right person on our team.
+          </p>
         </div>
 
-        <div className="flex flex-col gap-5">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div className="space-y-2">
-              <Label
-                htmlFor="fullName"
-                className="text-sm font-medium text-slate-700"
-              >
-                Full name
-              </Label>
-              <Input
-                id="fullName"
+        {serverError && (
+            <div
+                role="alert"
+                className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-md flex items-center gap-2"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0"/>
+              <span>{serverError}</span>
+            </div>
+        )}
+
+        {successMessage && (
+            <div
+                role="alert"
+                className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs rounded-md flex items-center gap-2"
+            >
+              <CheckCircle2 className="w-4 h-4 shrink-0"/>
+              <span>{successMessage}</span>
+            </div>
+        )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="contact-full-name" >Your full name *</Label>
+            <Input
+                id="contact-full-name"
+                autoComplete="name"
                 type="text"
-                placeholder="Enter your full name"
+                placeholder="eg: Rohan Jayawardhene"
                 {...register("fullName")}
-              />
-              {errors.fullName && (
-                <span className="text-sm text-red-600">
-                  {errors.fullName.message}
-                </span>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label
-                htmlFor="email"
-                className="text-sm font-medium text-slate-700"
-              >
-                Email
-              </Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="Enter your email address"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="contact-channel" >
+              Email or phone number *
+            </Label>
+            <Input
+                id="contact-channel"
+                placeholder="name@example.com or 0771234567"
                 {...register("email")}
-              />
-              {errors.email && (
-                <span className="text-sm text-red-600">
-                  {errors.email.message}
-                </span>
-              )}
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label
-              htmlFor="interest"
-              className="text-sm font-medium text-slate-700"
-            >
-              Interest
-            </Label>
-            <Controller
-              control={control}
-              name="interest"
-              render={({ field }) => (
-                <Select
-                  onValueChange={field.onChange}
-                  value={field.value ?? ""}
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select interest" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      <SelectItem value="partnership">Partnership</SelectItem>
-                      <SelectItem value="feedback">Feedback</SelectItem>
-                      <SelectItem value="create_advertisment">Create Advertisment</SelectItem>
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              )}
             />
-            {errors.interest && (
-              <span className="text-sm text-red-600">
-                {errors.interest.message}
-              </span>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <Label
-              htmlFor="message"
-              className="text-sm font-medium text-slate-700"
-            >
-              Message
-            </Label>
-            <Textarea
-              id="message"
-              rows={5}
-              placeholder="Write your message here"
-              className="min-h-35 w-full"
-              {...register("message")}
-            />
-            {errors.message && (
-              <span className="text-sm text-red-600">
-                {errors.message.message}
-              </span>
-            )}
           </div>
         </div>
 
-        <Button
-          size="lg"
-          type="submit"
-          className="w-full rounded-full"
-          disabled={isSubmitting}
-        >
-          {isSubmitting ? "Sending..." : "Send Message"}
-        </Button>
-      </div>
-    </form>
+        <div className="space-y-1.5">
+          <Label htmlFor="contact-member-ref" >
+            Profile reference (optional)
+          </Label>
+          <Input
+              id="contact-member-ref"
+              maxLength={40}
+              placeholder="eg: JV-84215 (If your question is about an existing profile)"
+              {...register("memberProfileId")}
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="contact-message" >How can we help? *</Label>
+          <Textarea
+              id="contact-message"
+              rows={5}
+              minLength={15}
+              maxLength={2000}
+              placeholder="Tell us your question, and the best time to call you if you would like a call back."
+              {...register("message")}
+          />
+        </div>
+
+        <div className="hidden" aria-hidden="true">
+          <label>
+            Leave this field empty
+            <input
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+            />
+          </label>
+        </div>
+
+        <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
+          <span className="text-[11px] text-[#635A50]">Your details are used only to reply to you.</span>
+          <Button type="submit" size="lg" disabled={isSubmitting}>
+            {isSubmitting ? <Loader2 className="animate-spin"/> : <Send/>}
+            {isSubmitting ? "Sending..." : "Send enquiry"}
+          </Button>
+        </div>
+      </form>
   );
 };
 

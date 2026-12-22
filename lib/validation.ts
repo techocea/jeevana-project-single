@@ -97,7 +97,7 @@ export const stepFiveSchema = z.object({
 export const contactFormSchema = z.object({
     fullName: z.string().min(2, {message: "Full name is required"}),
     email: z.email({message: "Enter a valid email address"}),
-    interest: z.enum(["partnership", "feedback", "create_advertisement"]),
+    memberProfileId: z.string().optional(),
     message: z.string().min(10, {message: "Message is required"}),
 });
 

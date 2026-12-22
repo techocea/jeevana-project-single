@@ -316,7 +316,7 @@ export const inquiries = pgTable("inquiries", {
     id: uuid("id").primaryKey().defaultRandom(),
     fullName: text("full_name").notNull(),
     email: varchar("email", {length: 255}).notNull(),
-    interest: text("interest").notNull(),
+    memberProfileId: text("member_profile_id"),
     message: text("message").notNull(),
 
     createdAt: timestamp("created_at").defaultNow().notNull(),

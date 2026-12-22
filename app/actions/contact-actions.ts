@@ -17,7 +17,7 @@ export async function createContactInquiry(data: ContactFormValues) {
   await db.insert(inquiries).values({
     fullName: parsed.data.fullName.trim(),
     email: parsed.data.email.trim().toLowerCase(),
-    interest: parsed.data.interest,
+    memberProfileId: parsed.data.memberProfileId,
     message: parsed.data.message.trim(),
   });
 

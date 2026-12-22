@@ -305,28 +305,29 @@ export const COMMUNITIES = [
 
 export const FAQS = [
     {
-        id: 1,
-        question: "How do I create an account?",
+        question: "Why do guests only see initials instead of photos?",
         answer:
-            "Click the Sign Up button on the homepage, fill in your details, verify your email, and complete your profile to get started.",
+            "To protect members and their families, guests see initials, a reference number and limited details. Photos, full names and contact details are never shown to guests, and signed-in members see a photo only when the member has chosen to share it.",
     },
     {
-        id: 2,
-        question: "Is my personal information secure?",
+        question: "Can your team create a profile on my behalf?",
         answer:
-            "We use industry-standard encryption and strict access controls to protect your data. Review our Privacy Policy for full details.",
+            "Yes. Choose \"Assisted profile creation\" in the form and tell us the best time to call. After speaking with you, our team can prepare the profile with your consent. A profile created this way is held for review and goes live once your National Identity Card is verified.",
     },
     {
-        id: 3,
-        question: "How can I report inappropriate content or users?",
+        question: "How are NIC images protected?",
         answer:
-            "Use the Report button on the user's profile or the chat message, or contact support with details so we can investigate promptly.",
+            "NIC images are stored privately. Only authorised Jeevana staff can open them, through links that expire within minutes, and they are never shown on your advertisement.",
     },
     {
-        id: 4,
-        question: "Can I delete my account?",
+        question: "How can I check the status of my profile?",
         answer:
-            "Yes. Go to Account Settings > Delete Account. Deleting will remove your profile and data according to our retention policy.",
+            "Every new profile is reviewed by our team before it is published. You can follow its status in your member dashboard.",
+    },
+    {
+        question: "Who do I contact about billing?",
+        answer:
+            "Choose \"Membership & billing\" in the form and include your profile reference and the email or phone number you registered with.",
     },
 ];
 

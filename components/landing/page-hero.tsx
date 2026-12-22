@@ -16,7 +16,7 @@ export const PageHero = ({
                              imageSrc,
                              imageAlt = "",
                          }: PageHeroProps) => (
-    <section className="relative overflow-hidden min-h-[90dvh] bg-neutral-950">
+    <section className="relative overflow-hidden min-h-[70dvh] bg-neutral-950">
         {imageSrc && (
             <Image
                 src={imageSrc}
@@ -35,7 +35,7 @@ export const PageHero = ({
             }
             aria-hidden="true"
         />
-        <div className="relative w-full max-w-5xl mx-auto px-6 pt-40 pb-14 sm:pt-44 sm:pb-20 lg:pt-48 lg:pb-24 space-y-4">
+        <div className="relative w-full max-w-5xl mx-auto px-6 pt-40 pb-14 sm:pt-36 sm:pb-20 lg:pt-44 lg:pb-24 space-y-4">
             <Badge variant="tagline" className="tracking-widest">
                 {kicker}
             </Badge>
