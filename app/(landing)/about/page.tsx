@@ -1,167 +1,188 @@
-import Image from "next/image";
-import React from "react";
-import { Heart } from "lucide-react";
+import type {Metadata} from "next";
+import Link from "next/link";
+import {ArrowRight, CheckCircle2, Lock, ShieldCheck} from "lucide-react";
+import {COMMUNITIES, COMMUNITY_ORDER} from "@/lib/landing/communities";
+import {buildDirectoryHref} from "@/lib/landing/directory-params";
+import {PageHero} from "@/components/landing/page-hero";
+
+import {Footer} from "@/components/layout/footer";
 import CTA from "@/components/landing/call-to-action";
-import { Card, CardContent } from "@/components/ui/card";
-import { SERVICE_PROMISES } from "@/lib/constants";
 
-const AboutPage = () => {
-  return (
-    <main className="w-full">
-      <section className="mt-12 py-10 px-6 lg:py-20 lg:px-0 bg-foreground">
-        <div className="md:max-w-5xl w-full mx-auto flex flex-col md:flex-row items-center justify-between gap-10">
-          <div className="flex-1 flex flex-col gap-4 md:max-w-lg w-full">
-            <span className="tagline">our philosophy</span>
-            <h3 className="text-black capitalize italic">
-              The Editorial Curator of Life Partnerships.
-            </h3>
-            <p className="text-justify text-muted-foreground">
-              At Jeevana, we believe finding a soulmate isn't a game of
-              algorithms, but a craft of intuition. We treat every profile as a
-              story, and every match as a curated masterpiece.
-            </p>
-          </div>
-
-          <div className="flex-2 flex relative max-w-sm w-full min-h-100 md:min-h-120">
-            <Image
-              src="/images/about-img.jpg"
-              alt="About Jeevana matchmaking process"
-              fill
-              sizes="(max-width: 768px) 100vw, 40vw"
-              className="object-cover object-center rounded-3xl"
-            />
-            <Card className="absolute bottom-4 md:-left-16 -left-8 w-64 bg-white/90 backdrop-blur-sm shadow-lg">
-              <CardContent>
-                <p className="text-sm leading-6 italic text-primary font-semibold font-newsreader">
-                  True compatibility is found in the nuances that data cannot
-                  measure.
-                </p>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      <section className="py-10 px-6 lg:py-20 lg:px-0 bg-white">
-        <div className="md:max-w-5xl mx-auto flex flex-col md:flex-row-reverse items-center justify-between gap-10">
-          <div className="flex-1 flex flex-col gap-4 md:max-w-lg w-full">
-            <span className="tagline">our heritage</span>
-            <h3 className="text-black capitalize italic">
-              Born from Tradition, Refined by Discretion.
-            </h3>
-            <p className="text-justify text-muted-foreground">
-              Jeevana was founded on the principles of traditional matchmaking,
-              where trust was the currency and reputation was everything. We
-              have digitized this legacy without losing the human touch that
-              makes a union eternal.
-            </p>
-            <div className="flex items-center justify-end gap-2">
-              <hr className="w-20 h-1 bg-secondary" />{" "}
-              <p className="uppercase text-secondary font-semibold">
-                discover our roots
-              </p>
-            </div>
-          </div>
-
-          <div className="flex-2 flex relative max-w-lg w-full min-h-100 md:min-h-120">
-            <Image
-              src="/images/about-img-2.png"
-              alt="Jeevana heritage and matchmaking philosophy"
-              fill
-              sizes="(max-width: 768px) 100vw, 45vw"
-              className="object-cover object-center rounded-3xl"
-            />
-          </div>
-        </div>
-      </section>
-
-      <section className="py-10 px-6 lg:py-20 lg:px-0 bg-foreground">
-        <div className="md:max-w-5xl w-full mx-auto flex flex-col items-center justify-center">
-          <div className="md:max-w-2xl w-full mx-auto flex flex-col text-center gap-2">
-            <h3 className="text-black capitalize">
-              the manual curation process
-            </h3>
-            <p className="text-center text-muted-foreground">
-              Unlike modern platforms that rely on cold code, our curators spend
-              hours understanding the aspirations of every member.
-            </p>
-          </div>
-
-          <div className="w-full mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
-            {SERVICE_PROMISES.map((promise) => (
-              <Card
-                key={promise.id}
-                className={`flex flex-col gap-4 p-6 ${promise.id === 2 ? "bg-primary text-secondary" : "bg-white"
-                  }`}
-              >
-                <CardContent className="p-0 flex flex-col">
-                  <promise.icon className="h-8 w-8 text-secondary" />
-                  <div className="flex flex-col gap-2 my-4">
-                    <h4
-                      className={`text-lg font-semibold ${promise.id === 2 ? "text-secondary" : "text-accent"
-                        }`}
-                    >
-                      {promise.title}
-                    </h4>
-                    <p
-                      className={`text-sm ${promise.id === 2 ? "text-secondary" : "text-accent"
-                        }`}
-                    >
-                      {promise.description}
-                    </p>
-                  </div>
-                  <p
-                    className={`text-4xl ${promise.id === 2 ? "text-secondary" : "text-accent"
-                      } opacity-30 font-semibold`}
-                  >
-                    0{promise.id}
-                  </p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* <section className="py-28 px-6 lg:px-20 bg-white">
-        <div className="flex flex-col items-center justify-center">
-          <div className="md:max-w-2xl w-full mx-auto flex flex-col items-center text-center gap-4">
-            <span>
-              <Heart size={64} className="text-secondary" fill="currentColor" />
-            </span>
-            <h3 className="text-black capitalize my-4">
-              "We don't just find partners;we curate the first chapter of your
-              legacy"
-            </h3>
-            <hr className="w-40 h-1 bg-secondary" />
-            <p className="text-center my-4">
-              The Jeevana experience is designed for those who value quality
-              over quantity. For those who understand that a life partner is the
-              most important decision one ever makes. We are here to ensure it
-              is a decision made with clarity, grace, and absolute confidence.
-            </p>
-            <div className="flex flex-col items-center justify-center gap-2">
-              <Image
-                src="/images/profile-1.png"
-                alt="About"
-                width={64}
-                height={64}
-                className="object-cover object-center rounded-full"
-              />
-              <h4 className="text-lg font-semibold text-black">
-                Shazmin & Hafsa
-              </h4>
-              <p>Founders</p>
-            </div>
-          </div>
-        </div>
-      </section> */}
-
-      <section className="py-10 lg:py-20 flex items-center justify-center mx-auto w-full bg-foreground">
-        <CTA />
-      </section>
-    </main>
-  );
+export const metadata: Metadata = {
+  title: "About | Jeevana Matrimony",
+  description:
+      "Jeevana is a Sri Lankan matrimony platform where every profile is reviewed by our team and guests see only limited, private details.",
 };
 
-export default AboutPage;
+const TRUST_STEPS = [
+  {
+    title: "Reviewed before publication",
+    description:
+        "Every new profile is reviewed by our team before it becomes visible to other members.",
+  },
+  {
+    title: "NIC verification",
+    description:
+        "Members submit their National Identity Card. Our staff compare it with the registration details, and verified profiles carry a Verified seal.",
+  },
+  {
+    title: "Private document handling",
+    description:
+        "ID scans are stored privately, opened only by authorised staff through short-lived links, and never shown on an advertisement.",
+  },
+  {
+    title: "Member-controlled photos",
+    description:
+        "Members choose whether other signed-in members can see their portrait. Guests never see photographs.",
+  },
+];
+
+const HIDDEN_FROM_GUESTS = [
+  "Full names are reduced to initials on every public page.",
+  "Member photographs are never shown to guests, even when a member shares them with signed-in members.",
+  "Phone numbers, email addresses, street addresses and ID documents are never published on public cards.",
+];
+
+const MEMBER_CONTROLS = [
+  "Members decide whether signed-in members can see their portrait.",
+  "Parents and guardians can ask our team to prepare a profile on their behalf, with the candidate's consent.",
+  "Every profile is reviewed before it goes live, so advertisements stay accurate and respectful.",
+];
+
+const SECTION_CLASS = "py-10 px-6 lg:py-20";
+
+export default function AboutPage() {
+  return (
+      <>
+        <main className="w-full">
+          <PageHero
+              kicker="About Jeevana"
+              title="A Sri Lankan matrimony platform built on family dignity and careful verification."
+              description="Jeevana replaces noisy classifieds and unverified social feeds with a calm, human-reviewed space where families connect with confidence."
+              imageSrc="/images/hero-bg.png"
+              imageAlt="Sri Lankan family celebration"
+          />
+
+          <section className={`${SECTION_CLASS} bg-background`}>
+            <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+              <div className="lg:col-span-5 space-y-4">
+                <span className="text-sm pb-4 text-primary font-bold capitalize">our purpose</span>
+                <h2 className="font-editorial text-2xl sm:text-3xl font-medium text-black [text-wrap:balance]">
+                  Respecting tradition across every Sri Lankan household.
+                </h2>
+                <p className="text-sm text-[#4A423A] leading-relaxed">
+                  Marriage decisions in Sri Lanka involve parents, elders and extended families as much
+                  as the couple. Jeevana is designed so that both generations feel comfortable using it.
+                </p>
+                <p className="text-sm text-[#4A423A] leading-relaxed">
+                  Instead of public phone numbers and open browsing, every advertisement is reviewed by
+                  our team and shown to guests in a privacy-protected form. We serve families of the
+                  Buddhist, Hindu, Christian and Muslim communities with equal care.
+                </p>
+              </div>
+
+              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {COMMUNITY_ORDER.map((id) => {
+                  const community = COMMUNITIES[id];
+                  return (
+                      <Link
+                          key={id}
+                          href={buildDirectoryHref({community: id})}
+                          className="group bg-white rounded-lg border border-[#E8E2D7] hover:border-primary p-5 transition-colors flex flex-col justify-between gap-4"
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <h3 className="font-editorial text-xl font-medium text-black group-hover:text-primary transition-colors">
+                              {community.label}
+                            </h3>
+                            <ArrowRight
+                                className="w-4 h-4 text-primary shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"/>
+                          </div>
+                          <p className="text-xs text-[#635A50] leading-relaxed">
+                            {community.tradition}
+                          </p>
+                        </div>
+                        <span className="pt-3 border-t border-[#F2ECE3] text-[11px] font-medium text-primary">
+                                            Browse {community.label} profiles
+                                        </span>
+                      </Link>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+
+          <section className={`${SECTION_CLASS} bg-white border-y border-[#E8E2D7]`}>
+            <div className="max-w-5xl mx-auto space-y-8">
+              <div className="max-w-2xl space-y-2">
+                <span className="text-sm pb-4 text-primary font-bold capitalize">how we build trust</span>
+                <h2 className="font-editorial text-2xl sm:text-3xl font-medium text-black [text-wrap:balance]">
+                  How every profile earns its place.
+                </h2>
+              </div>
+
+              <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {TRUST_STEPS.map((step, index) => (
+                    <li
+                        key={step.title}
+                        className="bg-[#FAF8F5] rounded-lg border border-[#E8E2D7] p-5 space-y-2.5"
+                    >
+                      <div className="font-editorial text-xl font-semibold text-primary tabular-nums">
+                        {`0${index + 1}.`}
+                      </div>
+                      <h3 className="text-sm font-semibold text-black">{step.title}</h3>
+                      <p className="text-xs text-[#635A50] leading-relaxed">{step.description}</p>
+                    </li>
+                ))}
+              </ol>
+            </div>
+          </section>
+
+          <section className={`${SECTION_CLASS} bg-background`}>
+            <div className="max-w-5xl mx-auto space-y-8">
+              <div className="max-w-2xl space-y-2">
+                <span className="text-sm pb-4 text-primary font-bold capitalize">privacy & family dignity</span>
+                <h2 className="font-editorial text-2xl sm:text-3xl font-medium text-black [text-wrap:balance]">
+                  What guests see, and what members control.
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="bg-white rounded-lg border border-[#E8E2D7] p-6 space-y-4">
+                  <h3 className="flex items-center gap-2 text-sm font-semibold text-black">
+                    <Lock className="w-4 h-4 text-primary"/>
+                    Hidden from public visitors
+                  </h3>
+                  <ul className="space-y-3 text-xs text-[#4A423A]">
+                    {HIDDEN_FROM_GUESTS.map((item) => (
+                        <li key={item} className="flex items-start gap-2.5">
+                          <CheckCircle2 className="w-4 h-4 text-primary shrink-0 mt-0.5"/>
+                          <span>{item}</span>
+                        </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="bg-white rounded-lg border border-[#E8E2D7] p-6 space-y-4">
+                  <h3 className="flex items-center gap-2 text-sm font-semibold text-black">
+                    <ShieldCheck className="w-4 h-4 text-[#15803D]"/>
+                    Controlled by members and guardians
+                  </h3>
+                  <ul className="space-y-3 text-xs text-[#4A423A]">
+                    {MEMBER_CONTROLS.map((item) => (
+                        <li key={item} className="flex items-start gap-2.5">
+                          <CheckCircle2 className="w-4 h-4 text-[#15803D] shrink-0 mt-0.5"/>
+                          <span>{item}</span>
+                        </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <CTA/>
+        </main>
+      </>
+  );
+}

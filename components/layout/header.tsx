@@ -11,11 +11,11 @@ import {MenuIcon, X} from "lucide-react";
 const Header = () => {
     const pathname = usePathname();
     const isHomePage = pathname === "/";
-    const isCommunityPage = pathname.includes("community");
+    const isAboutPage = pathname === "/about";
     const [isScrolled, setIsScrolled] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
 
-    const shouldFloatAtTop = isHomePage || isCommunityPage;
+    const shouldFloatAtTop = isHomePage || isAboutPage;
 
     useEffect(() => {
         if (!shouldFloatAtTop) {
