@@ -1,65 +1,40 @@
-import React from "react";
-import { Card, CardContent } from "../ui/card";
-import { Button } from "../ui/button";
-import { ArrowRight, Phone } from "lucide-react";
+import Link from "next/link";
+import {LogIn, UserPlus} from "lucide-react";
+import {Button} from "@/components/ui/button";
 
-interface Orientation {
-  orientation: "horizontal" | "vertical";
-}
+const CTA = () => {
+  return (
+      <section aria-labelledby="landing-cta-heading" className="bg-secondary border-y border-[#E8E2D7]">
+        <div
+            className="max-w-5xl mx-auto px-6 py-10 lg:py-20 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+          <div className="max-w-2xl space-y-3">
+            <span className="text-sm pb-4 text-primary font-medium capitalize">ready to connect with verified families</span>
+            <h2 id="landing-cta-heading" className="font-editorial text-2xl sm:text-3xl font-medium text-black">
+              Create your matrimonial advertisement, or sign in to view permitted portraits.
+            </h2>
+            <p className="text-sm text-[#635A50] leading-relaxed">
+              Candidates, parents and authorised guardians can publish a reviewed profile in minutes, while
+              keeping full control over photo visibility and contact sharing.
+            </p>
+          </div>
 
-const CTA = ({ orientation }: Orientation) => {
-  return orientation === "horizontal" ? (
-    <Card className="md:max-w-5xl w-full lg:rounded-[3rem] bg-black rounded-3xl p-10 lg:p-16 flex items-center justify-center relative overflow-hidden">
-      <div className="pointer-events-none absolute -right-24 top-24 h-96 w-120 -translate-y-1/2 rounded-full bg-linear-to-r from-primary/20 to-transparent blur-3xl" />
-      <CardContent className="flex flex-col lg:flex-row items-center text-center lg:text-left lg:justify-between ">
-        <div className="lg:flex-2 flex flex-col">
-          <h3 className="text-white">
-            The Finest Way to Present{" "}
-            <span className="text-primary italic">Your Narrative.</span>
-          </h3>
-          <p className="my-4">
-            Jeevana.lk is not just a portal; it is an editorial platform. We
-            craft profiles into compelling stories that resonate with discerning
-            families.
-          </p>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <Button asChild size="lg" variant="outline" className="bg-white">
+              <Link href="/auth?mode=login">
+                <LogIn/>
+                Member sign in
+              </Link>
+            </Button>
+            <Button asChild size="lg">
+              <Link href="/auth?mode=register">
+                <UserPlus/>
+                Register your proposal
+              </Link>
+            </Button>
+          </div>
         </div>
-        <div className="lg:flex-1 flex items-center justify-center">
-          <Button className="uppercase p-6">
-            post advertisement{" "}
-            <span>
-              <ArrowRight size={18} />
-            </span>
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
-  ) : (
-    <Card className="md:max-w-5xl w-full lg:rounded-[3rem] bg-black rounded-3xl p-10 lg:p-16 flex items-center justify-center relative overflow-hidden">
-      <div className="pointer-events-none absolute left-1/2  top-0 h-96 w-200 -translate-x-1/2 rounded-full bg-linear-to-r from-primary/20 to-transparent blur-3xl" />
-      <CardContent className="flex flex-col items-center text-center justify-center gap-4">
-        <h3 className="text-white">Begin Your Curated Journey</h3>
-        <p className="md:max-w-lg w-full">
-          Discover meaningful connections with families who share your values.
-          Browse curated profiles and find your perfect match today.
-        </p>
-
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-4 max-w-xs sm:w-full w-full">
-          <Button className="uppercase p-6 w-full md:w-fit">
-            create a profile{" "}
-            <span>
-              <ArrowRight size={18} />
-            </span>
-          </Button>
-          <Button className="uppercase p-6 w-full md:w-fit" variant="outline">
-            talk to us
-            <span>
-              <Phone size={18} />
-            </span>
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
-  );
+      </section>
+  )
 };
 
 export default CTA;

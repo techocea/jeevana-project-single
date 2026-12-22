@@ -26,12 +26,8 @@ export interface NavMainGroup {
 
 export const NAVLINKS = [
     {
-        name: "Home",
+        name: "Communities",
         href: "/",
-    },
-    {
-        name: "Success Stories",
-        href: "/success-stories",
     },
     {
         name: "About",

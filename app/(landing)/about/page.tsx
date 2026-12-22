@@ -158,7 +158,7 @@ const AboutPage = () => {
       </section> */}
 
       <section className="py-10 lg:py-20 flex items-center justify-center mx-auto w-full bg-foreground">
-        <CTA orientation="vertical" />
+        <CTA />
       </section>
     </main>
   );

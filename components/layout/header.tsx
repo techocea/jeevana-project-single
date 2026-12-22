@@ -51,15 +51,15 @@ const Header = () => {
             }`}
             >
                 <nav className="flex items-center justify-between w-full">
-                    <div>
+                    <Link href={"/"}>
                         <Image
                             src="/images/logo.png"
                             alt="matrimony, matrimonial ads, marriage bureau, find life partner, wedding ads, jeevana matrimony"
-                            width={120}
-                            height={50}
+                            width={100}
+                            height={48}
                             style={{width: "auto", height: "auto"}}
                         />
-                    </div>
+                    </Link>
                     <div className="hidden md:flex items-center gap-4">
                         {NAVLINKS.map((link) => (
                             <Link
@@ -73,7 +73,7 @@ const Header = () => {
                     </div>
                     <div className="hidden md:flex items-center gap-4">
                         <Link href="/auth?mode=login">
-                            <Button className="rounded-full px-6">JOIN NOW</Button>
+                            <Button className="rounded-full px-6">Register Portal</Button>
                         </Link>
                     </div>
 
