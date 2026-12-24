@@ -18,22 +18,22 @@ const LEGAL_LINKS = [
   {label: "Refund policy", href: "/refund-policy"},
 ];
 
-const HEADING_CLASS = "text-xs font-semibold uppercase tracking-widest text-white/60 mb-4";
-const LINK_CLASS = "text-sm text-white/80 hover:text-white transition-colors";
+const HEADING_CLASS = "text-xs font-semibold uppercase tracking-widest text-[#635A50] mb-4";
+const LINK_CLASS = "text-sm text-[#4A423A] hover:text-primary transition-colors";
 
 export const Footer = () => {
   const {name, description, contact} = SITE_CONFIG;
   const hasContact = Object.values(contact).some(Boolean);
 
   return (
-      <footer className="bg-black text-white">
+      <footer className="bg-white text-[#1E1B18] border-t border-[#E8E2D7]">
         <div className="max-w-7xl mx-auto px-6 py-12 lg:py-16">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
             <div className="space-y-4">
               <Link href="/" className="font-editorial text-2xl font-semibold">
                 {name}
               </Link>
-              <p className="text-sm text-white/70 leading-relaxed max-w-xs">{description}</p>
+              <p className="text-sm text-[#635A50] leading-relaxed max-w-xs">{description}</p>
             </div>
 
             <nav aria-label="Communities">
@@ -65,11 +65,11 @@ export const Footer = () => {
             {hasContact && (
                 <div>
                   <h2 className={HEADING_CLASS}>Contact</h2>
-                  <ul className="space-y-3 text-sm text-white/80">
+                  <ul className="space-y-3 text-sm text-[#4A423A]">
                     {contact.email && (
                         <li className="flex items-start gap-2.5">
                           <Mail size={16} className="mt-0.5 shrink-0 text-primary"/>
-                          <a href={`mailto:${contact.email}`} className="hover:text-white">
+                          <a href={`mailto:${contact.email}`} className="hover:text-primary">
                             {contact.email}
                           </a>
                         </li>
@@ -77,7 +77,7 @@ export const Footer = () => {
                     {contact.phone && (
                         <li className="flex items-start gap-2.5">
                           <Phone size={16} className="mt-0.5 shrink-0 text-primary"/>
-                          <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="hover:text-white">
+                          <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="hover:text-primary">
                             {contact.phone}
                           </a>
                         </li>
@@ -89,7 +89,7 @@ export const Footer = () => {
                               href={`https://wa.me/${contact.whatsapp}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="hover:text-white"
+                              className="hover:text-primary"
                           >
                             Chat on WhatsApp
                           </a>
@@ -106,20 +106,20 @@ export const Footer = () => {
             )}
           </div>
 
-          <p className="mt-10 border-t border-white/10 pt-6 text-xs text-white/50 leading-relaxed">
+          <p className="mt-10 border-t border-[#E8E2D7] pt-6 text-xs text-[#7A7065] leading-relaxed">
             Stay safe: {name} staff will never ask for your password or one-time codes. Never send money to
             someone you have only met online.
           </p>
 
           <div className="mt-6 flex flex-col-reverse items-start justify-between gap-4 sm:flex-row sm:items-center">
-            <p className="text-xs text-white/50">
+            <p className="text-xs text-[#7A7065]">
               © {new Date().getFullYear()} {name} Matrimony. All rights reserved.
             </p>
             <nav aria-label="Legal">
               <ul className="flex flex-wrap gap-x-5 gap-y-2">
                 {LEGAL_LINKS.map((link) => (
                     <li key={link.href}>
-                      <Link href={link.href} className="text-xs text-white/50 hover:text-white">
+                      <Link href={link.href} className="text-xs text-[#7A7065] hover:text-primary">
                         {link.label}
                       </Link>
                     </li>

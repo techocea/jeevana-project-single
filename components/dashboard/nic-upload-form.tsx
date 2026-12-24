@@ -11,6 +11,7 @@ import {createSupabaseBrowserClient} from "@/utils/supabase-client";
 import {submitVerificationAction} from "@/app/actions/verification-actions";
 import {z} from "zod";
 import {NicImagePicker} from "@/components/dashboard/nic-image-picker";
+import {VerificationNotice} from "@/components/dashboard/verification-notice";
 
 export const NIC_BUCKET = "nic_documents";
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
@@ -103,6 +104,10 @@ export const NicUploadForm = () => {
 
     return (
         <form onSubmit={handleSubmit} className="w-full space-y-6">
+            <VerificationNotice>
+                Document verification will take up to 24 hours after you submit.
+            </VerificationNotice>
+
             <div className="space-y-2">
                 <Label htmlFor="idNumber" className="text-sm font-medium text-slate-700 uppercase">
                     NIC / ID Number

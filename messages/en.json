@@ -1,0 +1,15 @@
+{
+  "Header": {
+    "nav": {
+      "communities": "Communities",
+      "about": "About",
+      "pricing": "Pricing",
+      "contact": "Contact"
+    },
+    "portal": "Register Portal",
+    "toggleNavigation": "Toggle navigation"
+  },
+  "Language": {
+    "label": "Language"
+  }
+}

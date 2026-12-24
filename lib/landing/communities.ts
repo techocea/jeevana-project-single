@@ -6,7 +6,6 @@ export interface CommunityConfig {
     tradition: string;
     /** Values stored in profiles.religion, matched case-insensitively */
     religions: string[];
-    heroKicker: string;
     heroHeadline: string;
     heroDescription: string;
     directoryHeading: string;
@@ -23,7 +22,6 @@ export const COMMUNITIES: Record<CommunityId, CommunityConfig> = {
         label: "Sinhala Matrimony",
         tradition: "Poruwa heritage & verified family proposals",
         religions: ["Buddhism"],
-        heroKicker: "Sinhala Matrimonial Registry · Sri Lanka & Diaspora",
         heroHeadline: "Meaningful Buddhist matches, guided by family and values",
         heroDescription:
             "Browse proposals from Buddhist families across Sri Lanka. Every profile is reviewed by our team before it goes live.",
@@ -39,7 +37,6 @@ export const COMMUNITIES: Record<CommunityId, CommunityConfig> = {
         label: "Tamil Matrimony",
         tradition: "Sacred traditions & respected lineages",
         religions: ["Hinduism"],
-        heroKicker: "Tamil Matrimonial Registry · Sri Lanka & Global",
         heroHeadline: "Hindu proposals that honour tradition and family",
         heroDescription:
             "Browse proposals from Hindu families across Sri Lanka. Every profile is reviewed by our team before it goes live.",
@@ -55,7 +52,6 @@ export const COMMUNITIES: Record<CommunityId, CommunityConfig> = {
         label: "Christian Matrimony",
         tradition: "Catholic & Protestant parish families",
         religions: ["Christianity"],
-        heroKicker: "Christian Matrimonial Registry · Catholic & Protestant",
         heroHeadline: "Christian proposals from families who share your faith",
         heroDescription:
             "Browse proposals from Catholic and Protestant families across Sri Lanka. Every profile is reviewed by our team before it goes live.",
@@ -71,7 +67,6 @@ export const COMMUNITIES: Record<CommunityId, CommunityConfig> = {
         label: "Muslim Matrimony",
         tradition: "Modest, guardian-guided Nikah introductions",
         religions: ["Islam"],
-        heroKicker: "Muslim Matrimonial Registry · Private & Guardian-Guided",
         heroHeadline: "Muslim proposals rooted in faith and family",
         heroDescription:
             "Browse proposals from Muslim families across Sri Lanka. Every profile is reviewed by our team before it goes live.",

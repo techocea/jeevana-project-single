@@ -1,0 +1,15 @@
+{
+  "Header": {
+    "nav": {
+      "communities": "ප්‍රජාවන්",
+      "about": "අප ගැන",
+      "pricing": "මිල ගණන්",
+      "contact": "සම්බන්ධ වන්න"
+    },
+    "portal": "ලියාපදිංචි පෝටලය",
+    "toggleNavigation": "මෙනුව මාරු කරන්න"
+  },
+  "Language": {
+    "label": "භාෂාව"
+  }
+}

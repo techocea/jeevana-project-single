@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import {ArrowRight, ChevronDown} from "lucide-react";
-import {Badge} from "@/components/ui/badge";
 import {Button} from "@/components/ui/button";
 import {COMMUNITIES, COMMUNITY_ORDER, type CommunityId} from "@/lib/landing/communities";
 import {buildDirectoryHref} from "@/lib/landing/directory-params";
@@ -42,7 +41,6 @@ export const CommunityHero = ({activeId, counts}: CommunityHeroProps) => {
                 key={active.id}
                 className="relative z-20 w-full max-w-5xl mx-auto px-4 sm:px-6 flex flex-col items-center justify-center flex-1 gap-4 sm:gap-6 text-center animate-in fade-in duration-300"
             >
-                <Badge variant="tagline" className="tracking-widest">{active.heroKicker}</Badge>
                 <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-white max-w-3xl leading-[1.15]">
                     {active.heroHeadline}
                 </h1>
@@ -51,9 +49,9 @@ export const CommunityHero = ({activeId, counts}: CommunityHeroProps) => {
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                     <Button asChild size="lg">
-                        <Link href="/auth?mode=register">Register your proposal</Link>
+                        <Link href="/auth?mode=register">Register Now</Link>
                     </Button>
-                    <ScrollToDirectoryButton label={`Browse ${active.label} profiles`}/>
+                    <ScrollToDirectoryButton label={`Browse profiles`}/>
                 </div>
             </div>
 

@@ -7,16 +7,25 @@ import { NAVLINKS } from "@/lib/constants";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MenuIcon, X } from "lucide-react";
+import {LanguageSwitcher} from "./language-switcher";
+import {useTranslations} from "next-intl";
+
+const FLOATING_PATHS = ["/", "/about", "/contact", "/contact-us"];
+
+const NAV_LABEL_KEYS: Record<string, string> = {
+    communities: "communities",
+    about: "about",
+    pricing: "pricing",
+    contact: "contact",
+};
 
 const Header = () => {
+    const t = useTranslations("Header");
     const pathname = usePathname();
-    const isHomePage = pathname === "/";
-    const isContactPage = pathname === "/contact-us";
-    const isAboutPage = pathname === "/about";
     const [isScrolled, setIsScrolled] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
 
-    const shouldFloatAtTop = isHomePage || isContactPage || isAboutPage;
+    const shouldFloatAtTop = FLOATING_PATHS.includes(pathname);
 
     useEffect(() => {
         if (!shouldFloatAtTop) {
@@ -35,6 +44,11 @@ const Header = () => {
 
     const isFloating = shouldFloatAtTop && !isScrolled;
 
+    const getLabel = (name: string) => {
+        const key = NAV_LABEL_KEYS[name.trim().toLowerCase()];
+        return key ? t(`nav.${key}`) : name;
+    };
+
     return (
         <header
             className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ease-in-out ${
@@ -44,8 +58,8 @@ const Header = () => {
             <div
                 className={`relative mx-auto transition-all duration-500 ease-in-out ${
                     isFloating
-                        ? "w-full md:w-[92%] md:max-w-5xl bg-black/60 backdrop-blur-md rounded-full border border-white/10 py-1.5 px-4 md:py-2 md:px-6"
-                        : "w-full bg-black border-b border-white/5 py-1.5 px-4 md:py-2 md:px-6"
+                        ? "w-full md:w-[92%] md:max-w-5xl bg-white/90 backdrop-blur-md rounded-full border border-[#E8E2D7] shadow-sm py-1.5 px-4 md:py-2 md:px-6"
+                        : "w-full bg-white border-b border-[#E8E2D7] py-1.5 px-4 md:py-2 md:px-6"
                 }`}
             >
                 <nav className="flex items-center justify-between w-full">
@@ -65,59 +79,54 @@ const Header = () => {
                             <Link
                                 key={link.name}
                                 href={link.href}
-                                className="font-sans text-sm font-normal text-white/90 hover:text-white transition-colors"
+                                className="font-sans text-sm font-normal text-[#4A423A] hover:text-primary transition-colors"
                             >
-                                {link.name}
+                                {getLabel(link.name)}
                             </Link>
                         ))}
                     </div>
 
-                    <div className="hidden md:flex items-center gap-4">
-                        <Link href="/auth?mode=login">
-                            <Button className="rounded-full px-6">Register Portal</Button>
-                        </Link>
+
+                    <div className="hidden md:flex items-center gap-3">
+                        <LanguageSwitcher/>
+                        <Button asChild className="rounded-full px-6">
+                            <Link href="/auth?mode=login">{t("portal")}</Link>
+                        </Button>
                     </div>
 
-                    <div className="md:hidden flex items-center">
+                    <div className="md:hidden flex items-center gap-2">
+                        <LanguageSwitcher/>
                         <Button
                             type="button"
                             size="icon"
                             onClick={() => setMobileOpen((prev) => !prev)}
-                            className="h-9 w-9 rounded-full border border-white/15 bg-white/10 text-white hover:bg-white/20"
+                            className="h-9 w-9 rounded-full border-[#D6CDBC] bg-white text-black hover:bg-[#F2ECE3]"
                             aria-expanded={mobileOpen}
-                            aria-label="Toggle navigation"
+                            aria-label={t("toggleNavigation")}
                         >
-                            {mobileOpen ? (
-                                <X className="h-4 w-4 text-white" />
-                            ) : (
-                                <MenuIcon className="h-4 w-4 text-white" />
-                            )}
+                            {mobileOpen ? <X className="h-4 w-4"/> : <MenuIcon className="h-4 w-4"/>}
                         </Button>
                     </div>
                 </nav>
 
                 {mobileOpen && (
-                    <div className="md:hidden absolute left-0 right-0 top-full mt-2 rounded-2xl bg-black/95 backdrop-blur-md border border-white/10 p-4 shadow-xl">
+                    <div className="md:hidden absolute left-0 right-0 top-full mt-2 rounded-2xl bg-white/95 backdrop-blur-md border border-[#E8E2D7] p-4 shadow-xl">
                         <div className="flex flex-col gap-1.5">
                             {NAVLINKS.map((link) => (
                                 <Link
                                     key={link.name}
                                     href={link.href}
-                                    className="rounded-xl px-4 py-2.5 text-sm text-white/90 text-center transition hover:bg-white/10 hover:text-white"
+                                    className="rounded-xl px-4 py-2.5 text-sm text-[#2C2621] text-center transition hover:bg-[#F2ECE3] hover:text-primary"
                                     onClick={() => setMobileOpen(false)}
                                 >
-                                    {link.name}
+                                    {getLabel(link.name)}
                                 </Link>
                             ))}
-                            <Link
-                                href="/auth?mode=login"
-                                className="w-full pt-2"
-                                onClick={() => setMobileOpen(false)}
-                            >
-                                <Button className="w-full rounded-full py-5 text-sm">
-                                    Register Portal
-                                </Button>
-                            </Link>
+                            <Button asChild className="w-full rounded-full py-5 text-sm mt-2">
+                                <Link href="/auth?mode=login" onClick={() => setMobileOpen(false)}>
+                                    {t("portal")}
+                                </Link>
+                            </Button>
                         </div>
                     </div>
                 )}

@@ -1,0 +1,15 @@
+{
+  "Header": {
+    "nav": {
+      "communities": "சமூகங்கள்",
+      "about": "எங்களைப் பற்றி",
+      "pricing": "கட்டணங்கள்",
+      "contact": "தொடர்புக்கு"
+    },
+    "portal": "பதிவுத் தளம்",
+    "toggleNavigation": "மெனுவை மாற்று"
+  },
+  "Language": {
+    "label": "மொழி"
+  }
+}

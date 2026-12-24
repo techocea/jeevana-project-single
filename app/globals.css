@@ -164,3 +164,13 @@
 @utility text-lead {
   @apply text-lg leading-8 text-muted-foreground md:text-xl;
 }
+
+html[lang="si"] body,
+html[lang="si"] :is(h1, h2, h3, h4, h5, h6, .font-editorial, .font-sans) {
+  font-family: var(--font-noto-sinhala), var(--font-inter), sans-serif;
+}
+
+html[lang="ta"] body,
+html[lang="ta"] :is(h1, h2, h3, h4, h5, h6, .font-editorial, .font-sans) {
+  font-family: var(--font-noto-tamil), var(--font-inter), sans-serif;
+}

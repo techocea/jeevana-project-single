@@ -5,6 +5,7 @@ import {Separator} from "@/components/ui/separator";
 import {getCurrentUser} from "@/lib/get-current-user";
 import {redirect} from "next/navigation";
 import {getMyNicVerification} from "@/helpers/get-nic-verification";
+import {VerificationNotice} from "@/components/dashboard/verification-notice";
 
 interface PageProps {
     searchParams: Promise<{ mode?: string }>;
@@ -37,6 +38,12 @@ const VerifyAccountPage = async ({searchParams}: PageProps) => {
                     </div>
 
                     <Separator/>
+
+                    {!mode && nic.status === "pending" && (
+                        <VerificationNotice title="Your NIC documents have been received">
+                            Document verification will take up to 24 hours. You will see the result here once our team has reviewed it.
+                        </VerificationNotice>
+                    )}
 
                     {mode && !(mode === "nic" && nic.status === "verified") ? (
                         <VerificationProcess mode={mode}/>
