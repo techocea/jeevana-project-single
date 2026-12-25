@@ -38,7 +38,7 @@ export const CommunityHero = ({activeId, counts}: CommunityHeroProps) => {
             <div className="h-28 sm:h-36 w-full shrink-0 z-20"/>
 
             <div
-                key={active.id}
+                key={active.id + 1}
                 className="relative z-20 w-full max-w-5xl mx-auto px-4 sm:px-6 flex flex-col items-center justify-center flex-1 gap-4 sm:gap-6 text-center animate-in fade-in duration-300"
             >
                 <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-white max-w-3xl leading-[1.15]">

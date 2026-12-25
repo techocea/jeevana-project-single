@@ -9,7 +9,7 @@ const QUICK_LINKS = [
   {label: "About us", href: "/about"},
   {label: "Contact", href: "/contact"},
   {label: "Member sign in", href: "/auth?mode=login"},
-  {label: "Register your proposal", href: "/auth?mode=register"},
+  {label: "Create Account", href: "/auth?mode=register"},
 ];
 
 const LEGAL_LINKS = [

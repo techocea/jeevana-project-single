@@ -1,11 +1,8 @@
-import {and, count, desc, eq, gt, inArray, lte, sql, type AnyColumn, type SQL} from "drizzle-orm";
+import {and, count, desc, eq, gt, inArray, lte, or, sql, type AnyColumn, type SQL} from "drizzle-orm";
 import {db} from "@/lib/db";
 import {profiles, users, verifications} from "@/drizzle/schema";
-import {
-    AGE_RANGES,
-    PAGE_SIZE,
-    type DirectoryParams,
-} from "./directory-params";
+import {AGE_RANGES, PAGE_SIZE, type AgeRangeValue} from "./directory-params";
+import type {ProfileFilters} from "@/lib/profiles/profile-filters";
 import {COMMUNITIES, COMMUNITY_ORDER, type CommunityConfig, type CommunityId} from "./communities";
 
 export interface PublicProfile {
@@ -24,6 +21,47 @@ export interface PublicProfile {
     nicVerified: boolean;
     phoneVerified: boolean;
 }
+
+interface PublicRow {
+    reference: string | null;
+    fullName: string | null;
+    gender: string | null;
+    dob: Date | string | null;
+    heightCm: string | null;
+    maritalStatus: string | null;
+    caste: string | null;
+    educationLevel: string | null;
+    educationDetail: string | null;
+    profession: string | null;
+    province: string | null;
+    narrative: string | null;
+    nicVerified: boolean;
+    phoneVerified: boolean | null;
+}
+
+const publicSelect = {
+    reference: profiles.profileID,
+    fullName: profiles.fullName,
+    gender: profiles.gender,
+    dob: profiles.dob,
+    heightCm: profiles.height,
+    maritalStatus: profiles.maritalStatus,
+    caste: profiles.caste,
+    educationLevel: profiles.educationLevel,
+    educationDetail: profiles.educationDescription,
+    profession: profiles.profession,
+    province: profiles.state,
+    narrative: profiles.narrative,
+    nicVerified: sql<boolean>`(coalesce(${profiles.isVerified}, false) or coalesce(${verifications.status} = 'verified', false))`,
+    phoneVerified: users.phoneVerified,
+};
+
+const basePublicQuery = () =>
+    db
+        .select(publicSelect)
+        .from(profiles)
+        .leftJoin(users, eq(users.id, profiles.userId))
+        .leftJoin(verifications, eq(verifications.profileId, profiles.id));
 
 function toInitials(fullName: string | null) {
     const parts = (fullName ?? "").trim().split(/\s+/).filter(Boolean);
@@ -52,76 +90,14 @@ function toExcerpt(text: string | null, max = 160) {
     return cleaned.length > max ? `${cleaned.slice(0, max).trimEnd()}…` : cleaned;
 }
 
-const lowerText = (column: AnyColumn) => sql`lower(${column}::text)`;
-
-function communityCondition(community: CommunityConfig): SQL {
-    return inArray(
-        lowerText(profiles.religion),
-        community.religions.map((religion) => religion.toLowerCase()),
-    );
-}
-
-function buildConditions(params: DirectoryParams): SQL[] {
-    const community = COMMUNITIES[params.community];
-    const conditions: SQL[] = [eq(profiles.status, "approved"), communityCondition(community)];
-
-    if (params.gender) conditions.push(eq(lowerText(profiles.gender), params.gender));
-    if (params.education) conditions.push(eq(lowerText(profiles.educationLevel), params.education.toLowerCase()));
-    if (params.marital) conditions.push(eq(lowerText(profiles.maritalStatus), params.marital.toLowerCase()));
-
-    const range = AGE_RANGES.find((item) => item.value === params.age);
-    if (range) {
-        const today = new Date();
-        const atLeast = new Date(today.getFullYear() - range.min, today.getMonth(), today.getDate());
-        conditions.push(lte(profiles.dob, atLeast));
-
-        if (range.max !== null) {
-            const atMostExclusive = new Date(today.getFullYear() - range.max - 1, today.getMonth(), today.getDate());
-            conditions.push(gt(profiles.dob, atMostExclusive));
-        }
-    }
-
-    return conditions;
-}
-
 function toNumber(value: string | number | null) {
     if (value === null || value === "") return null;
     const parsed = Number(value);
     return Number.isFinite(parsed) ? parsed : null;
 }
 
-export async function getPublicProfiles(params: DirectoryParams) {
-    const where = and(...buildConditions(params));
-
-    const [rows, [totalRow]] = await Promise.all([
-        db
-            .select({
-                reference: profiles.profileID,
-                fullName: profiles.fullName,
-                gender: profiles.gender,
-                dob: profiles.dob,
-                heightCm: profiles.height,
-                maritalStatus: profiles.maritalStatus,
-                caste: profiles.caste,
-                educationLevel: profiles.educationLevel,
-                educationDetail: profiles.educationDescription,
-                profession: profiles.profession,
-                province: profiles.state,
-                narrative: profiles.narrative,
-                nicVerified: sql<boolean>`coalesce(${verifications.status} = 'verified', false)`,
-                phoneVerified: users.phoneVerified,
-            })
-            .from(profiles)
-            .leftJoin(users, eq(users.id, profiles.userId))
-            .leftJoin(verifications, eq(verifications.profileId, profiles.id))
-            .where(where)
-            .orderBy(desc(profiles.updatedAt))
-            .limit(PAGE_SIZE)
-            .offset((params.page - 1) * PAGE_SIZE),
-        db.select({value: count()}).from(profiles).where(where),
-    ]);
-
-    const profilesList: PublicProfile[] = rows.map((row) => ({
+function toPublicProfile(row: PublicRow): PublicProfile {
+    return {
         reference: row.reference ?? "",
         initials: toInitials(row.fullName),
         gender: row.gender,
@@ -136,15 +112,79 @@ export async function getPublicProfiles(params: DirectoryParams) {
         excerpt: toExcerpt(row.narrative),
         nicVerified: Boolean(row.nicVerified),
         phoneVerified: Boolean(row.phoneVerified),
-    }));
+    };
+}
+
+const lowerText = (column: AnyColumn) => sql`lower(${column}::text)`;
+
+function communityCondition(community: CommunityConfig): SQL {
+    return inArray(
+        lowerText(profiles.religion),
+        community.religions.map((religion: string) => religion.toLowerCase()),
+    );
+}
+
+function ageConditions(age?: AgeRangeValue): SQL[] {
+    const range = AGE_RANGES.find((item) => item.value === age);
+    if (!range) return [];
+
+    const today = new Date();
+    const conditions: SQL[] = [
+        lte(profiles.dob, new Date(today.getFullYear() - range.min, today.getMonth(), today.getDate())),
+    ];
+
+    if (range.max !== null) {
+        conditions.push(
+            gt(profiles.dob, new Date(today.getFullYear() - range.max - 1, today.getMonth(), today.getDate())),
+        );
+    }
+    return conditions;
+}
+
+export async function searchPublicProfiles(filters: ProfileFilters) {
+    const conditions: SQL[] = [eq(profiles.status, "approved"), ...ageConditions(filters.age)];
+
+    if (filters.community !== "all") conditions.push(communityCondition(COMMUNITIES[filters.community]));
+    if (filters.gender) conditions.push(eq(lowerText(profiles.gender), filters.gender));
+    if (filters.marital) conditions.push(eq(lowerText(profiles.maritalStatus), filters.marital));
+    if (filters.education) conditions.push(eq(profiles.educationLevel, filters.education));
+    if (filters.profession) conditions.push(eq(profiles.profession, filters.profession));
+    if (filters.caste) conditions.push(eq(profiles.caste, filters.caste));
+    if (filters.motherTongue) conditions.push(eq(profiles.motherTongue, filters.motherTongue));
+
+    const where = and(...conditions);
+
+    const [rows, [totalRow]] = await Promise.all([
+        basePublicQuery()
+            .where(where)
+            .orderBy(desc(profiles.updatedAt))
+            .limit(PAGE_SIZE)
+            .offset((filters.page - 1) * PAGE_SIZE),
+        db.select({value: count()}).from(profiles).where(where),
+    ]);
 
     const total = totalRow?.value ?? 0;
 
     return {
-        profiles: profilesList,
+        profiles: rows.map(toPublicProfile),
         total,
         pageCount: Math.max(1, Math.ceil(total / PAGE_SIZE)),
     };
+}
+
+export async function getFeaturedProfiles(community: CommunityId, limit = 9) {
+    const rows = await basePublicQuery()
+        .where(
+            and(
+                eq(profiles.status, "approved"),
+                communityCondition(COMMUNITIES[community]),
+                or(eq(profiles.isVerified, true), eq(verifications.status, "verified")),
+            ),
+        )
+        .orderBy(desc(profiles.updatedAt))
+        .limit(limit);
+
+    return rows.map(toPublicProfile);
 }
 
 export async function getCommunityCounts(): Promise<Record<CommunityId, number>> {

@@ -10,7 +10,9 @@
     "drizzle:push": "drizzle-kit push",
     "drizzle:generate": "drizzle-kit generate",
     "type-check": "next typegen && tsc --noEmit",
-    "db:seed": "tsx seedData/seed.ts"
+    "db:seed": "tsx seedData/seed.ts",
+    "db:seed:clean": "tsx seedData/seed.ts --clean",
+    "ship": "pnpm type-check && pnpm build && git add . && git commit -m \"chore: type-check, build, and ship\" && git push origin main"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",

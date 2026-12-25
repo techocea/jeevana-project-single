@@ -454,7 +454,7 @@ export const ADMIN_NAV_ITEMS: MemberNavItem[] = [
     // },
     {
         id: 7,
-        label: "Business Revenue & Analytics",
+        label: "Business Reve & Analytics",
         href: "/control-panel/revenue",
         iconName: "credit-card",
     },

@@ -26,14 +26,14 @@ export default async function  Home({
             <TrustStrip/>
 
             <Suspense
-                key={JSON.stringify(params)}
+                key={params.community}
                 fallback={
-                    <section id="community-directory" className="py-10 px-4 sm:px-6 lg:py-20 bg-background">
-                        <div className="mx-auto h-96 max-w-7xl animate-pulse rounded-lg bg-muted"/>
+                    <section id="community-directory" className="py-10 px-6 lg:py-20 bg-background">
+                        <div className="mx-auto h-96 max-w-5xl animate-pulse rounded-lg bg-muted"/>
                     </section>
                 }
             >
-                <CommunityDirectory params={params}/>
+                <CommunityDirectory community={params.community}/>
             </Suspense>
 
             <CTA/>

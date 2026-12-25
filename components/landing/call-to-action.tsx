@@ -22,13 +22,13 @@ const CTA = () => {
             <Button asChild size="lg" variant="outline" className="bg-white">
               <Link href="/auth?mode=login">
                 <LogIn/>
-                Member sign in
+                Sign In
               </Link>
             </Button>
             <Button asChild size="lg">
               <Link href="/auth?mode=register">
                 <UserPlus/>
-                Register your proposal
+                Register Now
               </Link>
             </Button>
           </div>

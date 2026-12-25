@@ -1,219 +1,294 @@
-import {drizzle} from "drizzle-orm/postgres-js";
-import postgres from "postgres";
+import "dotenv/config";
 import * as fs from "fs";
 import * as path from "path";
-import * as schema from "@/drizzle/schema";
-import {eq} from "drizzle-orm";
 import {fileURLToPath} from "url";
+import postgres from "postgres";
+import {drizzle} from "drizzle-orm/postgres-js";
+import {desc, eq, inArray, like, or} from "drizzle-orm";
+import * as schema from "@/drizzle/schema";
 import {getSupabaseAdmin} from "@/utils/supabase-admin";
-import "dotenv/config";
+import {calculateUserMatchesAction} from "@/app/actions/matchmaking-action";
 
-const connectionString = process.env.DATABASE_URL!;
+const {users, profiles, partnerPreferences, profileMatches, verifications} = schema;
+
+const SEED_EMAIL_DOMAIN = "demo.jeevana.lk";
+const SEED_PASSWORD = process.env.SEED_PASSWORD ?? "Demo@123456";
+const DEMO_EMAIL = `kasun@${SEED_EMAIL_DOMAIN}`;
+const CLEAN_ONLY = process.argv.includes("--clean");
+
+type ProfileInsert = typeof profiles.$inferInsert;
+
+interface SeedProfile {
+    email: string;
+    created_by: string;
+    full_name: string;
+    contact: string;
+    gender: string;
+    marital_status: string;
+    dob: string;
+    religion: string;
+    caste: string;
+    sub_caste: string | null;
+    mother_tongue: string;
+    height_cm: string;
+    weight_kg: string;
+    complexion: string;
+    body_type: string;
+    blood_group: string;
+    smoking_habits: string;
+    drinking_habits: string;
+    food_preferences: string;
+    is_differently_abled: boolean;
+    differently_abled_details: string | null;
+    education_level: string;
+    education_description: string;
+    profession: string;
+    employed_in: string;
+    annual_income_range: string;
+    country: string;
+    state: string;
+    city: string;
+    residency_status: string;
+    profile_pic: string;
+    photo_visible: boolean;
+    narrative: string;
+    hobbies: string[];
+    mail_routing_target: string;
+    secondary_email: string | null;
+    status: string;
+    is_verified: boolean;
+}
+
+interface SeedPreference {
+    email: string;
+    preferred_min_age: number;
+    preferred_max_age: number;
+    preferred_min_height: string | null;
+    preferred_max_height: string | null;
+    preferred_religions: string[];
+    preferred_castes: string[];
+    preferred_marital_statuses: string[];
+    preferred_education_levels: string[];
+    preferred_professions: string[];
+    preferred_annual_income_ranges: string[];
+    preferred_residency_statuses: string[];
+}
+
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) throw new Error("DATABASE_URL is not set.");
+
 const client = postgres(connectionString, {max: 1, prepare: false});
-
 const db = drizzle(client, {schema});
-const {users, profiles, verifications, partnerPreferences} = schema;
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-async function main() {
-    console.log("⏳ Starting profile table seeding process...");
+function readJson<T>(fileName: string): T {
+    return JSON.parse(fs.readFileSync(path.join(__dirname, fileName), "utf-8")) as T;
+}
 
-    try {
-        console.log("🧹 Clearing existing data from profiles and users...");
-        await db.delete(verifications);
-        await db.delete(partnerPreferences);
-        await db.delete(profiles);
-        await db.delete(users);
-        console.log("✅ Existing data cleared successfully.");
+async function removeSeededRows() {
+    const seededUsers = await db
+        .select({id: users.id})
+        .from(users)
+        .where(like(users.email, `%@${SEED_EMAIL_DOMAIN}`));
+    const userIds = seededUsers.map((user) => user.id);
+    if (userIds.length === 0) return 0;
 
-        const profilesPath = path.join(__dirname, "profiles.json");
-        const jsonProfiles = JSON.parse(fs.readFileSync(profilesPath, "utf-8"));
+    const seededProfiles = await db
+        .select({id: profiles.id})
+        .from(profiles)
+        .where(inArray(profiles.userId, userIds));
+    const profileIds = seededProfiles.map((profile) => profile.id);
 
-        const preferencesPath = path.join(__dirname, "preferences.json");
-        const jsonPreferences = JSON.parse(
-            fs.readFileSync(preferencesPath, "utf-8"),
-        );
+    await db.delete(profileMatches).where(
+        profileIds.length > 0
+            ? or(inArray(profileMatches.userId, userIds), inArray(profileMatches.matchedProfileId, profileIds))
+            : inArray(profileMatches.userId, userIds),
+    );
+    if (profileIds.length > 0) {
+        await db.delete(verifications).where(inArray(verifications.profileId, profileIds));
+    }
+    await db.delete(partnerPreferences).where(inArray(partnerPreferences.userId, userIds));
+    await db.delete(profiles).where(inArray(profiles.userId, userIds));
+    await db.delete(users).where(inArray(users.id, userIds));
 
-        console.log(
-            `📦 Found ${jsonProfiles.length} template profiles. Remapping and seeding...`,
-        );
+    return userIds.length;
+}
 
-        const supabaseAdmin = getSupabaseAdmin();
-        const {data: authUsersData} = await supabaseAdmin.auth.admin.listUsers();
-        const existingAuthUsers = authUsersData?.users || [];
+async function removeSeededAuthUsers() {
+    const admin = getSupabaseAdmin();
+    const {data, error} = await admin.auth.admin.listUsers({page: 1, perPage: 1000});
+    if (error) throw error;
 
-        const verificationsPath = path.join(__dirname, "verifications.json");
-        const jsonVerifications = JSON.parse(
-            fs.readFileSync(verificationsPath, "utf-8"),
-        );
+    const seeded = data.users.filter((user) => user.email?.toLowerCase().endsWith(`@${SEED_EMAIL_DOMAIN}`));
+    for (const user of seeded) {
+        const {error: deleteError} = await admin.auth.admin.deleteUser(user.id);
+        if (deleteError) throw deleteError;
+    }
+    return seeded.length;
+}
 
-        for (let i = 0; i < jsonProfiles.length; i++) {
-            const p = jsonProfiles[i];
-            const mockUserEmail = p.email?.trim().toLowerCase();
+async function resolveAuthUserId(email: string, fullName: string, existing: Map<string, string>) {
+    const admin = getSupabaseAdmin();
+    const attributes = {
+        password: SEED_PASSWORD,
+        email_confirm: true,
+        app_metadata: {role: "user"},
+        user_metadata: {full_name: fullName, display_name: fullName},
+    };
 
-            // 1. Resolve or provision the user in Supabase Auth (auth.users)
-            let authUserId: string;
-            const existingAuthUser = existingAuthUsers.find(
-                (u) => u.email?.toLowerCase() === mockUserEmail,
-            );
+    const existingId = existing.get(email);
+    if (existingId) {
+        const {error} = await admin.auth.admin.updateUserById(existingId, attributes);
+        if (error) throw new Error(`Could not update auth user ${email}: ${error.message}`);
+        return existingId;
+    }
 
-            if (existingAuthUser) {
-                authUserId = existingAuthUser.id;
-                await supabaseAdmin.auth.admin.updateUserById(authUserId, {
-                    password: p.password || "Demo@123456",
-                    email_confirm: true,
-                    user_metadata: {
-                        full_name: p.full_name,
-                        role: "user",
-                    },
-                });
-            } else {
-                const {data: newAuthData, error: createAuthError} =
-                    await supabaseAdmin.auth.admin.createUser({
-                        email: mockUserEmail,
-                        password: p.password || "Demo@123456",
-                        email_confirm: true,
-                        user_metadata: {
-                            full_name: p.full_name,
-                            role: "user",
-                        },
-                    });
+    const {data, error} = await admin.auth.admin.createUser({email, ...attributes});
+    if (error || !data.user) throw new Error(`Could not create auth user ${email}: ${error?.message}`);
+    return data.user.id;
+}
 
-                if (createAuthError || !newAuthData.user) {
-                    throw new Error(
-                        `Failed to create Supabase Auth user for ${mockUserEmail}: ${createAuthError?.message}`,
-                    );
-                }
-                authUserId = newAuthData.user.id;
-            }
+async function seed() {
+    const jsonProfiles = readJson<SeedProfile[]>("profiles.json");
+    const jsonPreferences = readJson<SeedPreference[]>("preferences.json");
 
-            // 2. Ensure public.users record uses the exact same authUserId
-            let userRecord = await db.query.users.findFirst({
-                where: eq(users.id, authUserId),
-            });
-
-            if (!userRecord) {
-                // Delete any orphaned record with this email but different id
-                await db.delete(users).where(eq(users.email, mockUserEmail));
-
-                await db.insert(users).values({
-                    id: authUserId,
-                    fullName: p.full_name,
-                    email: mockUserEmail,
-                    onboardingStatus: "COMPLETED",
-                    onboardingStep: "COMPLETED",
-                });
-
-                userRecord = await db.query.users.findFirst({
-                    where: eq(users.id, authUserId),
-                });
-            }
-
-            if (!userRecord) {
-                throw new Error(
-                    `Fatal: Failed to establish or resolve User Record context for: ${mockUserEmail}`,
-                );
-            }
-
-            const profileUuid = crypto.randomUUID();
-            const [insertedProfile] = await db
-                .insert(profiles)
-                .values({
-                    id: profileUuid,
-                    userId: userRecord.id,
-                    createdBy: p.created_by,
-                    fullName: p.full_name,
-                    contact: p.contact,
-                    gender: p.gender,
-                    maritalStatus: p.marital_status || "single",
-                    profilePic: p.profile_pic,
-                    photoVisible: p.photo_visible !== undefined ? p.photo_visible : true,
-                    dob: new Date(p.dob),
-                    religion: p.religion,
-                    caste: p.caste,
-                    subCaste: p.sub_caste || null,
-                    motherTongue: p.mother_tongue,
-                    educationLevel: p.education_level,
-                    educationDescription: p.education_description || null,
-                    profession: p.profession,
-                    employedIn: p.employed_in || "Private Corporate",
-                    annualIncomeRange: p.annual_income_range,
-                    country: p.country,
-                    state: p.state,
-                    city: p.city,
-                    residencyStatus: p.residency_status,
-                    height: p.height_cm,
-                    weight: p.weight_kg,
-                    complexion: p.complexion || "fair",
-                    bodyType: p.body_type || "slim",
-                    bloodGroup: p.blood_group || "O+",
-                    narrative: p.narrative,
-                    smoking: p.smoking_habits,
-                    drinking: p.drinking_habits,
-                    foodPreferences: p.food_preferences,
-                    isDifferentlyAbled: p.is_differently_abled || false,
-                    differentlyAbledDetails: p.differently_abled_details,
-                    hobbies: p.hobbies || [],
-                    mailRoutingTarget: p.mail_routing_target || "owner",
-                    secondaryEmail: p.secondary_email || null,
-                    status: p.status || "approved",
-                })
-                .returning({ profileUuid: profiles.id });
-
-            const matchedVerification = jsonVerifications.find(
-                (v: { profile_email?: string }) =>
-                    v.profile_email?.trim().toLowerCase() === mockUserEmail,
-            );
-
-            if (matchedVerification && insertedProfile) {
-                await db.insert(verifications).values({
-                    id: crypto.randomUUID(),
-                    profileId: insertedProfile.profileUuid,
-                    idNumber: matchedVerification.id_number,
-                    documentFrontUrl: matchedVerification.document_front_url,
-                    documentBackUrl: matchedVerification.document_back_url || null,
-                    status: matchedVerification.status || "pending",
-                    rejectionReason: matchedVerification.rejection_reason || null,
-                });
-            }
-
-            const matchedPref = jsonPreferences[i];
-
-            if (matchedPref) {
-                await db.insert(partnerPreferences).values({
-                    id: crypto.randomUUID(),
-                    userId: userRecord.id,
-                    preferredMinAge: matchedPref.preferred_min_age ?? matchedPref.min_age,
-                    preferredMaxAge: matchedPref.preferred_max_age ?? matchedPref.max_age,
-                    preferredMinHeight: matchedPref.preferred_min_height || null,
-                    preferredMaxHeight: matchedPref.preferred_max_height || null,
-                    preferredReligions: matchedPref.preferred_religions || [],
-                    preferredCastes: matchedPref.preferred_castes || [],
-                    preferredMaritalStatuses: matchedPref.preferred_marital_statuses ?? matchedPref.marital_status ?? matchedPref.preferred_marital_status ?? "single",
-                    preferredEducationLevels: matchedPref.preferred_education_levels || [],
-                    preferredProfessions: matchedPref.preferred_professions || [],
-                    preferredAnnualIncomeRanges: matchedPref.preferred_annual_income_ranges || [],
-                    preferredResidencyStatuses: matchedPref.preferred_residency_statuses || ["CITIZEN"],
-                });
-            }
-
-            console.log(
-                `✅ Fully seeded: Profile and preferences context for [${p.full_name}]`,
-            );
+    for (const profile of jsonProfiles) {
+        if (!profile.email.toLowerCase().endsWith(`@${SEED_EMAIL_DOMAIN}`)) {
+            throw new Error(`Seed email must end with @${SEED_EMAIL_DOMAIN}: ${profile.email}`);
         }
+        if (!jsonPreferences.some((pref) => pref.email.toLowerCase() === profile.email.toLowerCase())) {
+            throw new Error(`No preferences entry for ${profile.email}`);
+        }
+    }
 
-        console.log(
-            "✨ Seeding completed successfully! You can now test your matching queries.",
-        );
-    } catch (error) {
-        console.error("❌ Seeding transaction execution failed:", error);
-        process.exit(1);
-    } finally {
-        await client.end();
-        process.exit(0);
+    const admin = getSupabaseAdmin();
+    const {data: listed, error: listError} = await admin.auth.admin.listUsers({page: 1, perPage: 1000});
+    if (listError) throw listError;
+
+    const existingAuth = new Map<string, string>();
+    for (const user of listed.users) {
+        if (user.email) existingAuth.set(user.email.toLowerCase(), user.id);
+    }
+
+    const seededUserIds: string[] = [];
+
+    for (const p of jsonProfiles) {
+        const email = p.email.trim().toLowerCase();
+        const pref = jsonPreferences.find((item) => item.email.toLowerCase() === email)!;
+
+        const userId = await resolveAuthUserId(email, p.full_name, existingAuth);
+
+        await db.insert(users).values({
+            id: userId,
+            fullName: p.full_name,
+            email,
+            onboardingStatus: "COMPLETED",
+            onboardingStep: "COMPLETED",
+        });
+
+        await db.insert(profiles).values({
+            userId,
+            createdBy: p.created_by,
+            fullName: p.full_name,
+            contact: p.contact,
+            gender: p.gender,
+            maritalStatus: p.marital_status as ProfileInsert["maritalStatus"],
+            dob: new Date(p.dob),
+            religion: p.religion,
+            caste: p.caste,
+            subCaste: p.sub_caste,
+            motherTongue: p.mother_tongue,
+            height: p.height_cm,
+            weight: p.weight_kg,
+            complexion: p.complexion,
+            bodyType: p.body_type,
+            bloodGroup: p.blood_group,
+            smoking: p.smoking_habits,
+            drinking: p.drinking_habits,
+            foodPreferences: p.food_preferences,
+            isDifferentlyAbled: p.is_differently_abled,
+            differentlyAbledDetails: p.differently_abled_details,
+            educationLevel: p.education_level,
+            educationDescription: p.education_description,
+            profession: p.profession,
+            employedIn: p.employed_in,
+            annualIncomeRange: p.annual_income_range,
+            country: p.country,
+            state: p.state,
+            city: p.city,
+            residencyStatus: p.residency_status as ProfileInsert["residencyStatus"],
+            profilePic: p.profile_pic,
+            photoVisible: p.photo_visible,
+            narrative: p.narrative,
+            hobbies: p.hobbies,
+            mailRoutingTarget: p.mail_routing_target as ProfileInsert["mailRoutingTarget"],
+            secondaryEmail: p.secondary_email,
+            status: p.status as ProfileInsert["status"],
+            isVerified: p.is_verified,
+        });
+
+        await db.insert(partnerPreferences).values({
+            userId,
+            preferredMinAge: pref.preferred_min_age,
+            preferredMaxAge: pref.preferred_max_age,
+            preferredMinHeight: pref.preferred_min_height,
+            preferredMaxHeight: pref.preferred_max_height,
+            preferredReligions: pref.preferred_religions,
+            preferredCastes: pref.preferred_castes,
+            preferredMaritalStatuses: pref.preferred_marital_statuses,
+            preferredEducationLevels: pref.preferred_education_levels,
+            preferredProfessions: pref.preferred_professions,
+            preferredAnnualIncomeRanges: pref.preferred_annual_income_ranges,
+            preferredResidencyStatuses: pref.preferred_residency_statuses,
+        });
+
+        seededUserIds.push(userId);
+        console.log(`✅ Seeded ${p.full_name}`);
+    }
+
+    console.log("🔗 Calculating matches...");
+    for (const userId of seededUserIds) {
+        const result = await calculateUserMatchesAction(userId);
+        if (!result.success) console.warn(`⚠️  Matching skipped for ${userId}: ${result.error}`);
+    }
+
+    const [demoUser] = await db.select({id: users.id}).from(users).where(eq(users.email, DEMO_EMAIL));
+    if (demoUser) {
+        const matches = await db
+            .select({name: profiles.fullName, score: profileMatches.score})
+            .from(profileMatches)
+            .innerJoin(profiles, eq(profiles.id, profileMatches.matchedProfileId))
+            .where(eq(profileMatches.userId, demoUser.id))
+            .orderBy(desc(profileMatches.score));
+
+        console.log(`\n🎯 Matches for ${DEMO_EMAIL}: ${matches.length}`);
+        matches.forEach((match) => console.log(`   ${match.score}  ${match.name}`));
     }
 }
 
-main();
+async function main() {
+    console.log(`🎯 Database host: ${new URL(connectionString!).host}`);
+
+    const removedRows = await removeSeededRows();
+    console.log(`🧹 Removed ${removedRows} existing demo accounts from the database.`);
+
+    if (CLEAN_ONLY) {
+        const removedAuth = await removeSeededAuthUsers();
+        console.log(`🧹 Removed ${removedAuth} demo accounts from Supabase Auth. Demo data is gone.`);
+        return;
+    }
+
+    await seed();
+    console.log(`\n✨ Done. Log in as ${DEMO_EMAIL} with the seed password.`);
+}
+
+main()
+    .catch((error) => {
+        console.error("❌ Seeding failed:", error);
+        process.exitCode = 1;
+    })
+    .finally(async () => {
+        await client.end();
+        process.exit();
+    });

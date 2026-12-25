@@ -18,14 +18,14 @@ import {getGenderLabel, getHeightLabel, toTitleCase} from "@/lib/landing/format"
 
 const Stat = ({label, children}: {label: string; children: ReactNode}) => (
     <div>
-        <span className="text-[11px] text-[#635A50] block">{label}</span>
+        <span className="text-[12px] text-[#635A50] block">{label}</span>
         <span className="font-semibold text-[#1E1B18]">{children}</span>
     </div>
 );
 
 const Section = ({label, children}: {label: string; children: ReactNode}) => (
     <div>
-        <span className="text-[11px] font-semibold text-[#635A50] block">{label}</span>
+        <span className="text-[12px] font-bold text-[#635A50] block">{label}</span>
         <p className="text-[#1E1B18] mt-0.5">{children}</p>
     </div>
 );
@@ -52,14 +52,14 @@ export const ProfileSummaryDialog = ({profile, children}: ProfileSummaryDialogPr
                                 Proposal {profile.initials} ·{" "}
                                 <span className="font-mono text-base text-primary">{profile.reference}</span>
                             </DialogTitle>
-                            <DialogDescription className="text-xs mt-0.5">
+                            <DialogDescription className="text-sm mt-0.5">
                                 {[getGenderLabel(profile.gender), profile.caste].filter(Boolean).join(" · ")}
                             </DialogDescription>
                         </div>
                     </div>
                 </DialogHeader>
 
-                <div className="p-6 space-y-5 text-xs max-h-[65vh] overflow-y-auto">
+                <div className="p-6 space-y-5 text-sm max-h-[65vh] overflow-y-auto">
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pb-4 border-b border-[#F2ECE3] tabular-nums">
                         <Stat label="Age & height">
                             {[profile.age ? `${profile.age} yrs` : null, getHeightLabel(profile.heightCm) || null]
@@ -116,7 +116,7 @@ export const ProfileSummaryDialog = ({profile, children}: ProfileSummaryDialogPr
                         <Link href="/auth?mode=login">Sign in to unlock</Link>
                     </Button>
                     <Button asChild>
-                        <Link href="/auth?mode=register">Register proposal</Link>
+                        <Link href="/auth?mode=register">Register Now</Link>
                     </Button>
                 </DialogFooter>
             </DialogContent>
